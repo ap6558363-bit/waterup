@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Заказ воды за 10 секунд</title>
+  <title>WaterUp — Заказ воды за 10 секунд</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@600;800&family=Nunito:wght@600;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
   <style>
@@ -20,175 +20,77 @@
     body { background: var(--bg); color: var(--text); padding-bottom: 135px; -webkit-tap-highlight-color: transparent; }
     .container { max-width: 480px; margin: 0 auto; padding: 16px; }
 
-    /* Шапка компании */
-    .header {
-      background: var(--primary);
-      color: #fff;
-      padding: 20px 16px;
-      border-radius: 18px;
-      margin-bottom: 14px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .company-logo {
-      width: 52px; height: 52px; min-width: 52px;
-      background: rgba(255,255,255,0.2);
-      border-radius: 14px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 28px; overflow: hidden;
-    }
+    .loader-overlay { position: fixed; inset: 0; background: var(--bg); z-index: 200; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+    .spinner { width: 36px; height: 36px; border: 4px solid #dce1e7; border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .header { background: var(--primary); color: #fff; padding: 20px 16px; border-radius: 18px; margin-bottom: 14px; box-shadow: 0 8px 20px rgba(0,0,0,0.12); display: flex; align-items: center; gap: 14px; }
+    .company-logo { width: 52px; height: 52px; min-width: 52px; background: rgba(255,255,255,0.2); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 28px; overflow: hidden; }
     .company-logo img { width: 100%; height: 100%; object-fit: cover; }
     .company-name { font-size: 20px; font-weight: 700; line-height: 1.2; }
     .header-sub { font-size: 13px; opacity: 0.9; margin-top: 4px; }
 
-    /* Бонусная шкала */
-    .bonus-card {
-      display: none;
-      background: #fff;
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 14px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-      border: 1px solid var(--border);
-    }
+    .bonus-card { display: none; background: #fff; border-radius: 16px; padding: 14px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid var(--border); }
     .bonus-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
-    .bonus-stamps { display: flex; flex-wrap: wrap; gap: 5px; }
-    .stamp {
-      min-width: 28px; flex: 1; height: 30px; border-radius: 8px; background: #f0f4f8;
-      display: flex; align-items: center; justify-content: center; font-size: 13px;
-    }
+    .bonus-stamps { display: flex; flex-wrap: wrap; gap: 4px; }
+    .stamp { min-width: 26px; flex: 1; height: 28px; border-radius: 8px; background: #f0f4f8; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
     .stamp.filled { background: #e3f2fd; border: 1px solid var(--primary); }
     .stamp.gift { background: #fff8e1; border: 1px dashed #ffb300; }
     .bonus-hint { font-size: 11px; color: var(--muted); margin-top: 8px; }
 
-    /* Карточка активного заказа */
-    .active-order-card {
-      display: none;
-      background: #fff;
-      border: 2px solid var(--primary);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
-    }
-    .status-badge {
-      display: inline-block; background: #e8f5e9; color: #2e7d32;
-      padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-bottom: 8px;
-    }
-    .active-details { font-size: 13px; line-height: 1.5; color: #333; margin-bottom: 12px; }
+    .active-order-card { display: none; background: #fff; border: 2px solid var(--primary); border-radius: 18px; padding: 16px; margin-bottom: 16px; box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
+    .status-badge { display: inline-block; background: #e8f5e9; color: #2e7d32; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+    .active-details { font-size: 13px; line-height: 1.5; color: #333; margin-bottom: 12px; white-space: pre-line; }
     .active-actions { display: flex; gap: 8px; }
-    .cancel-btn {
-      flex: 1; background: #ffebee; color: #c62828; border: none; padding: 11px;
-      border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer;
-    }
-    .tg-btn {
-      flex: 1; background: #eef6ff; color: var(--primary); border: none; padding: 11px;
-      border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer;
-    }
+    .cancel-btn { flex: 1; background: #ffebee; color: #c62828; border: none; padding: 11px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .tg-btn { flex: 1; background: #eef6ff; color: var(--primary); border: none; padding: 11px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
 
-    /* Плашка повтора заказа */
-    .repeat-box {
-      background: #e8f3ff;
-      border: 1px solid #b8daff;
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      display: none;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
+    .repeat-box { background: #e8f3ff; border: 1px solid #b8daff; border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; display: none; justify-content: space-between; align-items: center; gap: 10px; }
     .repeat-text { font-size: 13px; color: #004085; font-weight: 500; }
-    .repeat-btn {
-      background: var(--primary); color: #fff; border: none; padding: 8px 12px;
-      border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
-    }
+    .repeat-btn { background: var(--primary); color: #fff; border: none; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 
-    /* Карточки товаров */
     .section-title { font-size: 16px; font-weight: 700; margin: 16px 0 10px; }
-    .product-card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-    }
+    .product-card { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
     .prod-info { display: flex; align-items: center; gap: 12px; }
-    .prod-icon {
-      width: 46px; height: 46px; min-width: 46px; background: #f0f4f8; border-radius: 12px;
-      display: flex; align-items: center; justify-content: center; font-size: 22px;
-    }
+    .prod-icon { width: 46px; height: 46px; min-width: 46px; background: #f0f4f8; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
     .prod-title { font-weight: 600; font-size: 15px; }
     .prod-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .prod-price { font-weight: 700; color: var(--primary); font-size: 14px; margin-top: 4px; }
 
     .counter { display: flex; align-items: center; gap: 8px; background: var(--bg); padding: 4px; border-radius: 12px; }
-    .cnt-btn {
-      width: 34px; height: 34px; border: none; background: #fff; border-radius: 9px;
-      font-size: 18px; font-weight: 700; color: var(--primary); cursor: pointer;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-    }
-    .cnt-val { font-weight: 700; min-width: 20px; text-align: center; font-size: 15px; }
+    .cnt-btn { width: 32px; height: 32px; border: none; background: #fff; border-radius: 9px; font-size: 18px; font-weight: 700; color: var(--primary); cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .cnt-val { font-weight: 700; min-width: 18px; text-align: center; font-size: 15px; }
 
-    /* Форма доставки */
-    .form-card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 16px;
-      margin-top: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-    }
-    .checkbox-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
-      font-size: 14px; cursor: pointer;
-    }
-    .tare-warning { font-size: 12px; color: #d9534f; margin: -6px 0 12px; display: none; }
+    .form-card { background: var(--card); border-radius: 16px; padding: 16px; margin-top: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    .checkbox-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border); font-size: 14px; cursor: pointer; }
     .field-label { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; display: block; }
-    input, select {
-      width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 12px;
-      font-size: 16px; margin-bottom: 10px; outline: none; background: #fafbfc; color: var(--text);
-    }
-    input:focus, select:focus { border-color: var(--primary); background: #fff; }
+    input, select, textarea { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 12px; font-size: 16px; margin-bottom: 10px; outline: none; background: #fafbfc; color: var(--text); }
+    textarea { resize: vertical; min-height: 70px; font-size: 15px; }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); background: #fff; }
     input.error, select.error { border-color: #d9534f; background: #fff8f8; }
 
-    /* Нижняя панель */
-    .bottom-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
-      padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
-      display: flex; justify-content: center; z-index: 50;
-    }
-    .order-btn {
-      width: 100%; max-width: 448px; background: var(--primary); color: #fff;
-      border: none; padding: 15px; border-radius: 14px; font-size: 16px; font-weight: 700;
-      cursor: pointer; transition: 0.2s;
-    }
+    .deposit-hint { font-size: 12px; color: #b26a00; background: #fff8e1; border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; display: none; }
+    .deposit-hint.show { display: block; }
+
+    .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; padding: 12px 16px; box-shadow: 0 -4px 16px rgba(0,0,0,0.06); display: flex; justify-content: center; z-index: 50; }
+    .order-btn { width: 100%; max-width: 448px; background: var(--primary); color: #fff; border: none; padding: 15px; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; transition: 0.2s; }
     .order-btn:disabled { background: #b0c4de; cursor: not-allowed; }
 
-    /* Модальное окно */
-    .modal {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
-      align-items: center; justify-content: center; padding: 16px; z-index: 100;
-    }
-    .modal-content {
-      background: #fff; border-radius: 20px; padding: 20px; max-width: 400px; width: 100%;
-    }
-    .tg-preview {
-      background: #eef6ff; border-left: 4px solid var(--primary); padding: 12px;
-      border-radius: 8px; font-size: 13px; white-space: pre-line; margin: 12px 0; line-height: 1.45;
-    }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal-content { background: #fff; border-radius: 20px; padding: 20px; max-width: 400px; width: 100%; }
+    .tg-preview { background: #eef6ff; border-left: 4px solid var(--primary); padding: 12px; border-radius: 8px; font-size: 13px; white-space: pre-line; margin: 12px 0; line-height: 1.45; max-height: 45vh; overflow: auto; }
+    .modal-actions { display: flex; gap: 8px; }
+    .modal-actions button { flex: 1; padding: 12px; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 14px; }
   </style>
 </head>
 <body>
 
+<div class="loader-overlay" id="loader">
+  <div class="spinner"></div>
+  <div style="font-size:14px; color:#555;">Загружаем витрину...</div>
+</div>
+
 <div class="container">
-  <!-- Шапка компании -->
   <div class="header">
     <div class="company-logo" id="companyLogo">💧</div>
     <div>
@@ -197,27 +99,24 @@
     </div>
   </div>
 
-  <!-- Карточка активного заказа -->
   <div class="active-order-card" id="activeOrderCard">
-    <div class="status-badge">🕒 Заявка передана в район</div>
+    <div class="status-badge" id="activeStatusBadge">✅ Заявка отправлена водителям</div>
     <div class="active-details" id="activeOrderDetails"></div>
     <div class="active-actions">
-      <button class="cancel-btn" onclick="cancelActiveOrder()">❌ Отменить заказ</button>
+      <button class="cancel-btn" id="cancelBtn" onclick="cancelActiveOrder()">❌ Отменить заказ</button>
       <button class="tg-btn" onclick="showPreviewModal()">📄 Чек заявки</button>
     </div>
   </div>
 
-  <!-- Бонусная шкала (показывается, только если включена компанией) -->
   <div class="bonus-card" id="bonusCard">
     <div class="bonus-top">
       <span id="bonusCardTitle">🎁 10-я бутыль 19 л в подарок</span>
       <span id="bonusCountText" style="color: var(--primary);">0 из 9</span>
     </div>
     <div class="bonus-stamps" id="bonusStamps"></div>
-    <div class="bonus-hint" id="bonusHint">Привязка к вашему аккаунту и адресу.</div>
+    <div class="bonus-hint" id="bonusHint"></div>
   </div>
 
-  <!-- Быстрый повтор -->
   <div class="repeat-box" id="repeatBox">
     <div class="repeat-text" id="repeatText">Прошлый заказ</div>
     <button class="repeat-btn" onclick="applyRepeat()">Повторить</button>
@@ -228,24 +127,29 @@
 
   <div class="section-title">Детали доставки</div>
   <div class="form-card">
-    <label class="checkbox-row" id="tareRow">
+    <label class="checkbox-row">
       <span>Есть пустые бутыли 19 л на обмен</span>
       <input type="checkbox" id="hasTare" checked onchange="render()" style="width:20px; height:20px; margin:0; accent-color: var(--primary);">
     </label>
-    <div class="tare-warning" id="tareWarning"></div>
+
+    <div class="deposit-hint" id="depositHint"></div>
 
     <label class="field-label">Район доставки</label>
     <select id="districtSelect" onchange="this.classList.remove('error')"></select>
 
     <input type="text" id="address" placeholder="Адрес (улица, дом, подъезд, кв)" oninput="autoDetectDistrict(); this.classList.remove('error')" />
     <input type="tel" id="phone" placeholder="Ваш телефон (+7 999 000-00-00)" oninput="this.classList.remove('error')" />
+
+    <label class="field-label">Удобное время доставки</label>
     <select id="deliveryTime">
-      <option value="Ближайшее время (в течение 2 часов)">🚀 Ближайшее время (до 2 часов)</option>
-      <option value="Сегодня 14:00 – 18:00">🕒 Сегодня 14:00 – 18:00</option>
-      <option value="Сегодня 18:00 – 21:00">🌙 Сегодня 18:00 – 21:00</option>
-      <option value="Завтра утром 09:00 – 13:00">☀️ Завтра утром 09:00 – 13:00</option>
+      <option value="🚀 Ближайшее время (до 2 часов)">🚀 Ближайшее время (до 2 часов)</option>
+      <option value="🕒 Сегодня 14:00 – 18:00">🕒 Сегодня 14:00 – 18:00</option>
+      <option value="🌙 Сегодня 18:00 – 21:00">🌙 Сегодня 18:00 – 21:00</option>
+      <option value="☀️ Завтра утром 09:00 – 13:00">☀️ Завтра утром 09:00 – 13:00</option>
     </select>
-    <input type="text" id="comment" placeholder="Комментарий (код домофона, этаж)" style="margin-bottom:0;" />
+
+    <label class="field-label">Комментарий (по желанию)</label>
+    <textarea id="comment" placeholder="Домофон, этаж, пожелания..."></textarea>
   </div>
 </div>
 
@@ -255,163 +159,169 @@
 
 <div class="modal" id="successModal">
   <div class="modal-content">
-    <h3 id="modalTitle">✅ Заявка отправлена!</h3>
-    <p style="font-size:13px; color:#666; margin-top:4px;">Сообщение для чата водителей:</p>
+    <h3 id="modalTitle" style="font-size:18px; margin-bottom:6px;">✅ Заявка отправлена!</h3>
+    <p id="modalSub" style="font-size:13px; color:#666; margin-bottom:6px;">Заказ передан в Telegram-чат водителей:</p>
     <div class="tg-preview" id="tgMessageText"></div>
-    <button class="order-btn" onclick="closeModal()">Закрыть</button>
+    <div class="modal-actions">
+      <button onclick="closeModal()" style="background:var(--primary); color:#fff;">Закрыть</button>
+    </div>
   </div>
 </div>
 
 <script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbz5N5nZT7L6-5pDXcsaiSpyAWJcooWM48qFwOvGy0sfrICOFQnkSDLWxcKf-Apqs_VmhA/exec";
   const tg = window.Telegram?.WebApp;
   if (tg) { tg.expand(); tg.ready(); }
-
   const tgUser = tg?.initDataUnsafe?.user;
   const tgUserId = tgUser?.id ? `tg_${tgUser.id}` : "web_guest";
 
   let appConfig = {
+    id: "default",
     name: "Норд Вода Якутск",
     sub: "Доставка за 2 часа • 09:00 – 21:00",
     font: "Inter",
     color: "#0077ff",
     emoji: "💧",
     logoUrl: "",
-    deposit: 350,
-    bonusTarget: 0,
+    tareDeposit: 350,
+    bonusEnabled: false,
+    bonusTarget: 10,
     products: [
-      { id: "p0", icon: "🫙", name: "Вода питьевая 19 л", desc: "Артезианская, высшая категория", price: 250, is19L: true },
+      { id: "p0", icon: "🫙", name: "Вода питьевая 19 л", desc: "Оборотная тара 19 л", price: 250, is19L: true },
       { id: "p1", icon: "🧴", name: "Вода питьевая 5 л", desc: "Удобная бутыль с ручкой", price: 100, is19L: false },
-      { id: "p2", icon: "🚰", name: "Помпа на бутыль 19 л", desc: "Надёжная механическая помпа", price: 450, is19L: false }
+      { id: "p2", icon: "🚰", name: "Помпа на бутыль 19 л", desc: "Механическая помпа", price: 450, is19L: false }
     ],
     districts: ["Центр / 202–203 мкр", "Сайсары / Залог", "ДСК / Автодорожная", "Марха / ГРЭС"]
   };
 
-  // Читаем настройки из ссылки или восстанавливаем последнюю открытую компанию
-  const urlParams = new URLSearchParams(window.location.search);
-  let cfgParam = urlParams.get("cfg");
-  if (cfgParam) {
-    localStorage.setItem("last_visited_cfg", cfgParam);
-  } else {
-    cfgParam = localStorage.getItem("last_visited_cfg");
-  }
-
-  let storeId = "default";
-  if (cfgParam) {
-    try {
-      const parsed = JSON.parse(decodeURIComponent(escape(atob(cfgParam))));
-      appConfig.name = parsed.n || appConfig.name;
-      appConfig.sub = parsed.s || appConfig.sub;
-      appConfig.font = parsed.f || appConfig.font;
-      appConfig.color = parsed.c || appConfig.color;
-      appConfig.emoji = parsed.e || appConfig.emoji;
-      appConfig.logoUrl = parsed.l || "";
-      appConfig.deposit = typeof parsed.dep === "number" ? parsed.dep : 350;
-      appConfig.bonusTarget = Number(parsed.b) || 0;
-
-      if (Array.isArray(parsed.p) && parsed.p.length > 0) {
-        appConfig.products = parsed.p.map((item, idx) => {
-          const is19 = item.t !== undefined ? Boolean(item.t) : /19\s*л/i.test(item.n);
-          return {
-            id: "p" + idx,
-            icon: is19 ? "🫙" : (/помпа|кулер/i.test(item.n) ? "🚰" : "🧴"),
-            name: item.n,
-            desc: is19 ? "Оборотная тара 19 л" : "Сопутствующий товар",
-            price: Number(item.p) || 0,
-            is19L: is19
-          };
-        });
-      }
-      if (Array.isArray(parsed.d) && parsed.d.length > 0) {
-        appConfig.districts = parsed.d;
-      }
-      storeId = appConfig.name.toLowerCase().replace(/\s+/g, "_");
-    } catch (e) {
-      localStorage.removeItem("last_visited_cfg");
-    }
-  }
-
-  // Плавная прокрутка к полю ввода на iPhone при открытии клавиатуры
-  document.querySelectorAll("input, select").forEach(el => {
-    el.addEventListener("focus", () => {
-      setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
-    });
-  });
-
-  // Применяем стиль
-  document.documentElement.style.setProperty("--primary", appConfig.color);
-  document.documentElement.style.setProperty("--app-font", `'${appConfig.font}', -apple-system, sans-serif`);
-  document.title = `${appConfig.name} — Заказ воды`;
-  document.getElementById("companyTitle").innerText = appConfig.name;
-  document.getElementById("companySub").innerText = appConfig.sub;
-
-  const logoEl = document.getElementById("companyLogo");
-  if (appConfig.logoUrl) {
-    logoEl.innerHTML = `<img src="${appConfig.logoUrl}" onerror="this.parentElement.innerText='${appConfig.emoji}'">`;
-  } else {
-    logoEl.innerText = appConfig.emoji;
-  }
-
-  // Скрываем чекбокс обмена тары, если в прайсе нет ни одной бутыли 19 л
-  const hasAny19L = appConfig.products.some(p => p.is19L);
-  if (!hasAny19L) {
-    document.getElementById("tareRow").style.display = "none";
-  }
-
-  // Районы
-  const distSelect = document.getElementById("districtSelect");
-  distSelect.innerHTML = `<option value="">— Выберите ваш район —</option>` +
-    appConfig.districts.map(d => `<option value="${d}">${d}</option>`).join("");
-
   let cart = {};
   let lastGeneratedMsg = "";
 
-  const BONUS_KEY = `water_bonus_${storeId}_${tgUserId}`;
-  const ACTIVE_ORDER_KEY = `water_active_${storeId}`;
-  const LAST_ORDER_KEY = `water_last_by_name_${storeId}`;
+  async function initApp() {
+    const urlParams = new URLSearchParams(window.location.search);
+    let companyId = urlParams.get("id") || tg?.initDataUnsafe?.start_param || localStorage.getItem("last_company_id");
 
-  function getBonusCount() {
-    return Number(localStorage.getItem(BONUS_KEY) || "0");
+    if (companyId && companyId !== "default") {
+      document.getElementById("loader").style.display = "flex";
+      try {
+        const res = await fetch(`${API_URL}?action=getCompany&id=${encodeURIComponent(companyId)}`);
+        const data = await res.json();
+        if (data.status === "ok" && data.company) {
+          const c = data.company;
+          const extra = c.extra || {};
+          appConfig.id = c.id;
+          appConfig.name = c.name || appConfig.name;
+          appConfig.sub = c.sub || appConfig.sub;
+          appConfig.font = c.font || appConfig.font;
+          appConfig.color = c.color || appConfig.color;
+          appConfig.emoji = c.emoji || appConfig.emoji;
+          appConfig.logoUrl = c.logoUrl || "";
+          appConfig.tareDeposit = Number(extra.tareDeposit) || 350;
+          appConfig.bonusEnabled = Boolean(extra.bonusEnabled);
+          appConfig.bonusTarget = Math.max(3, Number(extra.bonusTarget) || 10);
+
+          if (Array.isArray(extra.products) && extra.products.length > 0) {
+            appConfig.products = extra.products.map((item, idx) => ({
+              id: "p" + idx,
+              icon: item.is19L ? "🫙" : (/помпа|кулер/i.test(item.name) ? "🚰" : "🧴"),
+              name: item.name,
+              desc: item.is19L ? "Оборотная тара 19 л" : "Товар для доставки",
+              price: Number(item.price) || 0,
+              is19L: Boolean(item.is19L)
+            }));
+          }
+          if (Array.isArray(extra.districts) && extra.districts.length > 0) {
+            appConfig.districts = extra.districts;
+          }
+          localStorage.setItem("last_company_id", c.id);
+        }
+      } catch (e) {
+        console.error("Ошибка загрузки витрины:", e);
+      } finally {
+        document.getElementById("loader").style.display = "none";
+      }
+    }
+    applyBranding();
+    restoreUserData();
+    checkActiveOrder();
+    renderBonus();
+    render();
   }
+
+  function applyBranding() {
+    document.documentElement.style.setProperty("--primary", appConfig.color);
+    document.documentElement.style.setProperty("--app-font", `'${appConfig.font}', -apple-system, sans-serif`);
+    document.title = `${appConfig.name} — Заказ воды`;
+    document.getElementById("companyTitle").innerText = appConfig.name;
+    document.getElementById("companySub").innerText = appConfig.sub;
+    const logoEl = document.getElementById("companyLogo");
+    if (appConfig.logoUrl) {
+      logoEl.innerHTML = `<img src="${appConfig.logoUrl}" onerror="this.parentElement.innerText='${appConfig.emoji}'">`;
+    } else {
+      logoEl.innerText = appConfig.emoji;
+    }
+    const distSelect = document.getElementById("districtSelect");
+    distSelect.innerHTML = `<option value="">— Выберите ваш район —</option>` +
+      appConfig.districts.map(d => `<option value="${d}">${d}</option>`).join("");
+  }
+
+  function restoreUserData() {
+    const savedAddress = localStorage.getItem("water_address");
+    const savedPhone = localStorage.getItem("water_phone");
+    const savedDistrict = localStorage.getItem("water_district_" + appConfig.id);
+    if (savedAddress) document.getElementById("address").value = savedAddress;
+    if (savedPhone) document.getElementById("phone").value = savedPhone;
+    if (savedDistrict && appConfig.districts.includes(savedDistrict)) {
+      document.getElementById("districtSelect").value = savedDistrict;
+    }
+    const savedOrderRaw = localStorage.getItem("water_last_by_name_" + appConfig.id);
+    if (savedOrderRaw) {
+      const savedByName = JSON.parse(savedOrderRaw);
+      const summary = appConfig.products
+        .filter(p => savedByName[p.name] > 0)
+        .map(p => `${savedByName[p.name]} × ${p.name}`)
+        .join(", ");
+      if (summary) {
+        document.getElementById("repeatText").innerText = "Прошлый заказ: " + summary;
+        document.getElementById("repeatBox").style.display = "flex";
+      }
+    }
+  }
+
+  function getBonusKey() { return `water_bonus_${appConfig.id}_${tgUserId}`; }
+  function getActiveOrderKey() { return `water_active_${appConfig.id}`; }
+  function getBonusCount() { return Number(localStorage.getItem(getBonusKey()) || "0"); }
 
   function renderBonus() {
     const card = document.getElementById("bonusCard");
-    if (!appConfig.bonusTarget || appConfig.bonusTarget < 3 || !hasAny19L) {
-      card.style.display = "none";
-      return;
-    }
-
+    if (!appConfig.bonusEnabled) { card.style.display = "none"; return; }
     card.style.display = "block";
-    const needed = appConfig.bonusTarget - 1;
-    const count = getBonusCount();
+    const neededPaid = appConfig.bonusTarget - 1;
+    const count = Math.min(neededPaid, getBonusCount());
     document.getElementById("bonusCardTitle").innerText = `🎁 ${appConfig.bonusTarget}-я бутыль 19 л в подарок`;
-    document.getElementById("bonusCountText").innerText = `${Math.min(count, needed)} из ${needed}`;
-
+    document.getElementById("bonusCountText").innerText = `${count} из ${neededPaid}`;
     const stampsWrap = document.getElementById("bonusStamps");
     stampsWrap.innerHTML = "";
-    for (let i = 1; i <= needed; i++) {
+    for (let i = 1; i <= neededPaid; i++) {
       const filled = i <= count;
       stampsWrap.innerHTML += `<div class="stamp ${filled ? 'filled' : ''}">${filled ? '💧' : i}</div>`;
     }
     stampsWrap.innerHTML += `<div class="stamp gift">🎁</div>`;
-
     const hint = document.getElementById("bonusHint");
-    if (count >= needed) {
-      hint.innerHTML = `<strong style="color:#2e7d32;">🎉 Накоплена подарочная бутыль 19 л!</strong> Добавится в заказ бесплатно.`;
+    if (count >= neededPaid) {
+      hint.innerHTML = `<strong style="color:#2e7d32;">🎉 Подарочная бутыль 19 л готова!</strong> Добавится в заказ бесплатно.`;
     } else {
-      hint.innerText = `Осталось заказать ${needed - count} бут. 19 л до бесплатной бутыли в подарок.`;
+      hint.innerText = `Осталось заказать ${neededPaid - count} бут. 19 л до бесплатной бутыли в подарок.`;
     }
   }
 
   function checkActiveOrder() {
-    const raw = localStorage.getItem(ACTIVE_ORDER_KEY);
+    const raw = localStorage.getItem(getActiveOrderKey());
     const card = document.getElementById("activeOrderCard");
-    if (!raw) {
-      card.style.display = "none";
-      return false;
-    }
+    if (!raw) { card.style.display = "none"; return false; }
     const order = JSON.parse(raw);
     if (Date.now() - order.createdAt > 2 * 60 * 60 * 1000) {
-      localStorage.removeItem(ACTIVE_ORDER_KEY);
+      localStorage.removeItem(getActiveOrderKey());
       card.style.display = "none";
       return false;
     }
@@ -424,53 +334,45 @@
     return true;
   }
 
-  function cancelActiveOrder() {
-    const raw = localStorage.getItem(ACTIVE_ORDER_KEY);
+  async function cancelActiveOrder() {
+    const raw = localStorage.getItem(getActiveOrderKey());
     if (!raw) return;
     const order = JSON.parse(raw);
+    const cancelBtn = document.getElementById("cancelBtn");
+    cancelBtn.disabled = true;
+    cancelBtn.innerText = "⏳ Отменяем...";
 
-    if (order.earnedStamps) {
+    if (order.earnedStamps && appConfig.bonusEnabled) {
       const current = getBonusCount();
-      localStorage.setItem(BONUS_KEY, Math.max(0, current - order.earnedStamps));
+      localStorage.setItem(getBonusKey(), Math.max(0, current - order.earnedStamps));
     }
 
-    const cancelMsg = `🚫 ОТМЕНА ЗАКАЗА (${appConfig.name})
-` +
-      `Район: [${order.district.toUpperCase()}]
-` +
-      `Адрес: ${order.address}
-` +
+    const cancelMsg = `🚫 ОТМЕНА ЗАКАЗА (${appConfig.name})\n` +
+      `Район: [${order.district.toUpperCase()}]\n` +
+      `Адрес: ${order.address}\n` +
+      `Телефон: ${order.phone}\n` +
       `Клиент отменил заказ до выезда машины.`;
 
-    localStorage.removeItem(ACTIVE_ORDER_KEY);
+    if (appConfig.id !== "default") {
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "cancelOrder", companyId: appConfig.id, messageText: cancelMsg })
+        });
+      } catch (e) {}
+    }
+
+    localStorage.removeItem(getActiveOrderKey());
+    cancelBtn.disabled = false;
+    cancelBtn.innerText = "❌ Отменить заказ";
     checkActiveOrder();
     renderBonus();
     render();
 
     document.getElementById("modalTitle").innerText = "🚫 Заказ отменён";
+    document.getElementById("modalSub").innerText = "Уведомление об отмене отправлено водителям:";
     document.getElementById("tgMessageText").innerText = cancelMsg;
     document.getElementById("successModal").style.display = "flex";
-  }
-
-  // Восстанавливаем адрес, телефон и прошлый заказ по названию товаров
-  const savedAddress = localStorage.getItem("water_address");
-  const savedPhone = localStorage.getItem("water_phone");
-  const savedDistrict = localStorage.getItem("water_district_" + storeId);
-  if (savedAddress) document.getElementById("address").value = savedAddress;
-  if (savedPhone) document.getElementById("phone").value = savedPhone;
-  if (savedDistrict && appConfig.districts.includes(savedDistrict)) distSelect.value = savedDistrict;
-
-  const savedOrderRaw = localStorage.getItem(LAST_ORDER_KEY);
-  if (savedOrderRaw) {
-    const savedByName = JSON.parse(savedOrderRaw);
-    const matchedSummary = appConfig.products
-      .filter(p => savedByName[p.name] > 0)
-      .map(p => `${savedByName[p.name]} × ${p.name}`)
-      .join(", ");
-    if (matchedSummary) {
-      document.getElementById("repeatText").innerText = "Прошлый заказ: " + matchedSummary;
-      document.getElementById("repeatBox").style.display = "flex";
-    }
   }
 
   function autoDetectDistrict() {
@@ -485,7 +387,7 @@
     for (const r of rules) {
       if (r.keys.some(k => addr.includes(k))) {
         const found = appConfig.districts.find(d => r.match.test(d));
-        if (found) distSelect.value = found;
+        if (found) document.getElementById("districtSelect").value = found;
         break;
       }
     }
@@ -497,12 +399,10 @@
   }
 
   function applyRepeat() {
-    const savedByName = JSON.parse(localStorage.getItem(LAST_ORDER_KEY) || "{}");
+    const savedByName = JSON.parse(localStorage.getItem("water_last_by_name_" + appConfig.id) || "{}");
     cart = {};
     appConfig.products.forEach(p => {
-      if (savedByName[p.name] > 0) {
-        cart[p.id] = savedByName[p.name];
-      }
+      if (savedByName[p.name] > 0) cart[p.id] = savedByName[p.name];
     });
     render();
   }
@@ -517,7 +417,6 @@
       const qty = cart[p.id] || 0;
       total += qty * p.price;
       if (p.is19L) count19L += qty;
-
       list.innerHTML += `
         <div class="product-card">
           <div class="prod-info">
@@ -538,19 +437,17 @@
     });
 
     const hasTare = document.getElementById("hasTare").checked;
-    const tareFee = (!hasTare && count19L > 0 && appConfig.deposit > 0) ? count19L * appConfig.deposit : 0;
-    const tareWarning = document.getElementById("tareWarning");
+    const tareFee = (!hasTare && count19L > 0) ? count19L * appConfig.tareDeposit : 0;
+    const depositHint = document.getElementById("depositHint");
     if (tareFee > 0) {
-      tareWarning.style.display = "block";
-      tareWarning.innerText = `Без обмена добавлен залог за тару: +${tareFee} ₽ (${count19L} × ${appConfig.deposit} ₽)`;
+      depositHint.classList.add("show");
+      depositHint.innerText = `⚠️ У вас нет бутыли на обмен — добавится залог ${tareFee} ₽ за ${count19L} шт.`;
     } else {
-      tareWarning.style.display = "none";
+      depositHint.classList.remove("show");
     }
-
     const finalTotal = total + tareFee;
-    const hasActive = Boolean(localStorage.getItem(ACTIVE_ORDER_KEY));
-    const needed = appConfig.bonusTarget > 2 ? appConfig.bonusTarget - 1 : 9999;
 
+    const hasActive = Boolean(localStorage.getItem(getActiveOrderKey()));
     const btn = document.getElementById("orderBtn");
     if (hasActive) {
       btn.disabled = true;
@@ -560,18 +457,17 @@
       btn.innerText = "Выберите воду";
     } else {
       btn.disabled = false;
-      const bonusReady = appConfig.bonusTarget > 2 && getBonusCount() >= needed && count19L > 0;
+      const neededPaid = appConfig.bonusTarget - 1;
+      const bonusReady = appConfig.bonusEnabled && getBonusCount() >= neededPaid && count19L > 0;
       btn.innerText = `Заказать • ${finalTotal} ₽` + (bonusReady ? " + 🎁 1 бут." : "");
     }
   }
 
-  function submitOrder() {
-    if (localStorage.getItem(ACTIVE_ORDER_KEY)) return;
-
+  async function submitOrder() {
+    if (localStorage.getItem(getActiveOrderKey())) return;
     const districtEl = document.getElementById("districtSelect");
     const addressEl = document.getElementById("address");
     const phoneEl = document.getElementById("phone");
-
     const district = districtEl.value;
     const address = addressEl.value.trim();
     const phone = phoneEl.value.trim();
@@ -582,11 +478,10 @@
     if (!phone) { phoneEl.classList.add("error"); valid = false; }
     if (!valid) return;
 
-    localStorage.setItem("water_district_" + storeId, district);
-    localStorage.setItem("water_address", address);
-    localStorage.setItem("water_phone", phone);
+    const btn = document.getElementById("orderBtn");
+    btn.disabled = true;
+    btn.innerText = "⏳ Отправляем заявку...";
 
-    // Сохраняем прошлый заказ по именам товаров
     const savedByName = {};
     let itemsText = [];
     let total = 0;
@@ -601,61 +496,72 @@
         if (p.is19L) count19L += qty;
       }
     });
-    localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(savedByName));
 
-    // Логика бонусной бутыли (если включена компанией)
+    localStorage.setItem("water_district_" + appConfig.id, district);
+    localStorage.setItem("water_address", address);
+    localStorage.setItem("water_phone", phone);
+    localStorage.setItem("water_last_by_name_" + appConfig.id, JSON.stringify(savedByName));
+
     let gotGift = false;
     let earnedStamps = 0;
-    if (appConfig.bonusTarget > 2 && hasAny19L) {
-      const needed = appConfig.bonusTarget - 1;
+    if (appConfig.bonusEnabled) {
+      const neededPaid = appConfig.bonusTarget - 1;
       let currentBonus = getBonusCount();
-      if (currentBonus >= needed && count19L > 0) {
+      if (currentBonus >= neededPaid && count19L > 0) {
         gotGift = true;
-        itemsText.push(`• 🎁 ПОДАРОЧНАЯ БУТЫЛЬ 19 Л (0 ₽)`);
-        currentBonus = Math.max(0, currentBonus - needed + count19L);
+        itemsText.push(`• 🎁 ПОДАРОЧНАЯ БУТЫЛЬ 19 Л (${appConfig.bonusTarget}-я в подарок, 0 ₽)`);
+        currentBonus = Math.max(0, currentBonus - neededPaid + count19L);
       } else {
         earnedStamps = count19L;
-        currentBonus = Math.min(needed, currentBonus + count19L);
+        currentBonus = Math.min(neededPaid, currentBonus + count19L);
       }
-      localStorage.setItem(BONUS_KEY, currentBonus);
+      localStorage.setItem(getBonusKey(), currentBonus);
     }
 
     const hasTare = document.getElementById("hasTare").checked;
-    const tareFee = (!hasTare && count19L > 0 && appConfig.deposit > 0) ? count19L * appConfig.deposit : 0;
+    const tareFee = (!hasTare && count19L > 0) ? count19L * appConfig.tareDeposit : 0;
+    const finalTotal = total + tareFee;
     const time = document.getElementById("deliveryTime").value;
     const comment = document.getElementById("comment").value.trim();
-    const clientTag = tgUser?.username ? `@${tgUser.username}` : (tgUser?.first_name || "Веб-клиент");
+    const clientTag = tgUser?.username ? `@${tgUser.username}` : (tgUser?.first_name || "Клиент");
 
-    const msg = `🚚 РАЙОН: [${district.toUpperCase()}]
-` +
-      `💧 ЗАКАЗ (${appConfig.name})
-
-` +
-      itemsText.join("
-") +
-      (hasAny19L ? `
-Тара на обмен: ${hasTare ? "Да" : `Нет (+${tareFee} ₽ залог)`}` : "") +
-      `
-💰 Итого: ${total + tareFee} ₽
-
-` +
-      `📍 Адрес: ${address}
-` +
-      `📞 Телефон: ${phone} (${clientTag})
-` +
+    const msg = `🚚 РАЙОН: [${district.toUpperCase()}]\n` +
+      `💧 ЗАКАЗ (${appConfig.name})\n\n` +
+      itemsText.join("\n") +
+      `\nТара на обмен: ${hasTare ? "Да" : `Нет (+${tareFee} ₽ залог)`}` +
+      `\n💰 Итого: ${finalTotal} ₽\n\n` +
+      `📍 Адрес: ${address}\n` +
+      `📞 Телефон: ${phone} (${clientTag})\n` +
       `🕒 Время: ${time}` +
-      (comment ? `
-💬 Комментарий: ${comment}` : "");
+      (comment ? `\n💬 Комментарий: ${comment}` : "");
 
     lastGeneratedMsg = msg;
 
-    localStorage.setItem(ACTIVE_ORDER_KEY, JSON.stringify({
+    if (appConfig.id !== "default") {
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "sendOrder",
+            companyId: appConfig.id,
+            district: district,
+            address: address,
+            phone: phone,
+            itemsSummary: itemsText.join(", "),
+            total: finalTotal,
+            time: time,
+            messageText: msg
+          })
+        });
+      } catch (e) {
+        console.error("Ошибка отправки в Telegram:", e);
+      }
+    }
+
+    localStorage.setItem(getActiveOrderKey(), JSON.stringify({
       createdAt: Date.now(),
-      district,
-      address,
-      total: total + tareFee,
-      time,
-      msg,
+      district, address, phone,
+      total: finalTotal, time, msg,
       earnedStamps: gotGift ? 0 : earnedStamps
     }));
 
@@ -663,13 +569,15 @@
     renderBonus();
     render();
 
-    document.getElementById("modalTitle").innerText = "✅ Заявка сформирована!";
+    document.getElementById("modalTitle").innerText = "✅ Заявка отправлена!";
+    document.getElementById("modalSub").innerText = "Заказ мгновенно передан в Telegram-чат водителей:";
     document.getElementById("tgMessageText").innerText = msg;
     document.getElementById("successModal").style.display = "flex";
   }
 
   function showPreviewModal() {
     document.getElementById("modalTitle").innerText = "📄 Детали вашей заявки";
+    document.getElementById("modalSub").innerText = "Текст заявки в чате водителей:";
     document.getElementById("tgMessageText").innerText = lastGeneratedMsg;
     document.getElementById("successModal").style.display = "flex";
   }
@@ -678,9 +586,13 @@
     document.getElementById("successModal").style.display = "none";
   }
 
-  checkActiveOrder();
-  renderBonus();
-  render();
+  document.querySelectorAll('input, select, textarea').forEach(inp => {
+    inp.addEventListener('focus', () => {
+      setTimeout(() => inp.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
+    });
+  });
+
+  initApp();
 </script>
 </body>
 </html>
