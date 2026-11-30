@@ -169,8 +169,7 @@
 </div>
 
 <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbz5N5nZT7L6-5pDXcsaiSpyAWJcooWM48qFwOvGy0sfrICOFQnkSDLWxcKf-Apqs_VmhA/exec";
-  const tg = window.Telegram?.WebApp;
+const API_URL = 'https://script.google.com/macros/s/AKfycbxJAeYTE4FBiQVjNZrYmNNCW0RFgtu_bMfmf-Ne1Dl6s30bZ2LpEFiXqRUv1pLizV-_wg/exec';  
   if (tg) { tg.expand(); tg.ready(); }
   const tgUser = tg?.initDataUnsafe?.user;
   const tgUserId = tgUser?.id ? `tg_${tgUser.id}` : "web_guest";
