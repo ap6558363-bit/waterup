@@ -4,9 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WaterUp — Конструктор витрины доставки воды</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Nunito:wght@400;600;700&family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
     body { background: #f0f2f5; color: #1c1e21; padding: 20px 16px 60px; }
     .layout { max-width: 960px; margin: 0 auto; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 24px; align-items: start; }
     @media (max-width: 768px) { .layout { grid-template-columns: 1fr; } }
@@ -26,7 +25,7 @@
     .font-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
     .font-btn { padding: 10px; border: 2px solid #e5e9f0; border-radius: 12px; background: #fff; cursor: pointer; text-align: left; transition: 0.2s; }
     .font-btn.active { border-color: #0077ff; background: #f0f7ff; }
-    .font-btn span { display: block; font-size: 11px; color: #777; margin-top: 2px; font-family: 'Inter', sans-serif; }
+    .font-btn span { display: block; font-size: 11px; color: #777; margin-top: 2px; font-family: sans-serif; }
 
     .color-row { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
     .color-dot { width: 34px; height: 34px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: 0.2s; }
@@ -171,8 +170,8 @@
 </div>
 
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbxJAeYTE4FBiQVjNZrYmNNCW0RFgtu_bMfmf-Ne1Dl6s30bZ2LpEFiXqRUv1pLizV-_wg/exec';
-const BOT_USERNAME = "voda_zakaz_ykt_bot";
+  const API_URL = 'https://script.google.com/macros/s/AKfycby2O4C2a_sbbiwiciVV_YAsf0AnOg2Ij-xtdD3vDJxRwHajAfbk3BT9c4jC2ufhZHWk5w/exec';
+  const BOT_USERNAME = "voda_zakaz_ykt_bot";
 
   let state = {
     font: 'Inter',
@@ -189,7 +188,7 @@ const BOT_USERNAME = "voda_zakaz_ykt_bot";
   function setFont(fontName, btn) {
     state.font = fontName;
     document.querySelectorAll('.font-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+    if (btn) btn.classList.add('active');
     updatePreview();
   }
 
@@ -197,62 +196,69 @@ const BOT_USERNAME = "voda_zakaz_ykt_bot";
     state.color = hex;
     document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
     if (dot) dot.classList.add('active');
+    document.getElementById('customColor').value = hex;
     updatePreview();
   }
 
   function setEmoji(em, btn) {
     state.emoji = em;
-    document.getElementById('logoUrl').value = '';
     document.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+    if (btn) btn.classList.add('active');
     updatePreview();
   }
 
   function renderInputs() {
-    const pWrap = document.getElementById('productsInputs');
-    pWrap.innerHTML = '';
-    state.products.forEach((p, idx) => {
-      pWrap.innerHTML += `
-        <div class="prod-row">
-          <div class="prod-top">
-            <input type="text" value="${p.name}" placeholder="Название товара" oninput="state.products[${idx}].name = this.value; updatePreview()" style="flex:1;">
-            <input type="number" value="${p.price}" placeholder="Цена" oninput="state.products[${idx}].price = Number(this.value); updatePreview()" style="width:90px;">
-            <button class="del-btn" onclick="state.products.splice(${idx}, 1); renderInputs(); updatePreview()">✕</button>
-          </div>
-          <label class="tare-check">
-            <input type="checkbox" ${p.is19L ? 'checked' : ''} onchange="state.products[${idx}].is19L = this.checked; updatePreview()"> Бутыль 19 л (участвует в бонусе)
-          </label>
+    const prodContainer = document.getElementById('productsInputs');
+    prodContainer.innerHTML = state.products.map((p, idx) => `
+      <div class="prod-row">
+        <div class="prod-top">
+          <input type="text" placeholder="Название товара" value="${p.name.replace(/"/g, '&quot;')}" oninput="state.products[${idx}].name = this.value; updatePreview();" style="flex:2;" />
+          <input type="number" placeholder="Цена, ₽" value="${p.price}" oninput="state.products[${idx}].price = Number(this.value) || 0; updatePreview();" style="flex:1;" />
+          <button class="del-btn" onclick="removeProduct(${idx})">✕</button>
         </div>
-      `;
-    });
+        <label class="tare-check">
+          <input type="checkbox" ${p.is19L ? 'checked' : ''} onchange="state.products[${idx}].is19L = this.checked; updatePreview();" />
+          Бутыль 19 л (учитывать обмен тары и бонус)
+        </label>
+      </div>
+    `).join('');
 
-    const dWrap = document.getElementById('districtsInputs');
-    dWrap.innerHTML = '';
-    state.districts.forEach((d, idx) => {
-      dWrap.innerHTML += `
-        <div class="list-item">
-          <input type="text" value="${d}" placeholder="Название района" oninput="state.districts[${idx}] = this.value; updatePreview()">
-          <button class="del-btn" onclick="state.districts.splice(${idx}, 1); renderInputs(); updatePreview()">✕</button>
-        </div>
-      `;
-    });
+    const distContainer = document.getElementById('districtsInputs');
+    distContainer.innerHTML = state.districts.map((d, idx) => `
+      <div class="list-item">
+        <input type="text" placeholder="Название района" value="${d.replace(/"/g, '&quot;')}" oninput="state.districts[${idx}] = this.value; updatePreview();" />
+        <button class="del-btn" onclick="removeDistrict(${idx})">✕</button>
+      </div>
+    `).join('');
   }
 
   function addProductRow() {
-    state.products.push({ name: 'Новый товар', price: 200, is19L: false });
+    state.products.push({ name: '', price: 0, is19L: false });
+    renderInputs();
+    updatePreview();
+  }
+
+  function removeProduct(idx) {
+    state.products.splice(idx, 1);
     renderInputs();
     updatePreview();
   }
 
   function addDistrictRow() {
-    state.districts.push('Новый район');
+    state.districts.push('');
+    renderInputs();
+    updatePreview();
+  }
+
+  function removeDistrict(idx) {
+    state.districts.splice(idx, 1);
     renderInputs();
     updatePreview();
   }
 
   function updatePreview() {
-    const name = document.getElementById('compName').value || 'Название компании';
-    const sub = document.getElementById('compSub').value || '';
+    const name = document.getElementById('compName').value.trim() || 'Ваша доставка воды';
+    const sub = document.getElementById('compSub').value.trim() || '';
     const logoUrl = document.getElementById('logoUrl').value.trim();
     const bonusOn = document.getElementById('bonusEnabled').checked;
     const bonusTarget = Math.max(3, Number(document.getElementById('bonusTarget').value) || 10);

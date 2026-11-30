@@ -100,7 +100,7 @@
   </div>
 
   <div class="active-order-card" id="activeOrderCard">
-    <div class="status-badge" id="activeStatusBadge">✅ Заявка отправлена водителям</div>
+    <div class="status-badge">✅ Заявка отправлена водителям</div>
     <div class="active-details" id="activeOrderDetails"></div>
     <div class="active-actions">
       <button class="cancel-btn" id="cancelBtn" onclick="cancelActiveOrder()">❌ Отменить заказ</button>
@@ -111,7 +111,7 @@
   <div class="bonus-card" id="bonusCard">
     <div class="bonus-top">
       <span id="bonusCardTitle">🎁 10-я бутыль 19 л в подарок</span>
-      <span id="bonusCountText" style="color: var(--primary);">0 из 9</span>
+      <span id="bonusCountText" style="color:var(--primary);">0 из 9</span>
     </div>
     <div class="bonus-stamps" id="bonusStamps"></div>
     <div class="bonus-hint" id="bonusHint"></div>
@@ -129,27 +129,29 @@
   <div class="form-card">
     <label class="checkbox-row">
       <span>Есть пустые бутыли 19 л на обмен</span>
-      <input type="checkbox" id="hasTare" checked onchange="render()" style="width:20px; height:20px; margin:0; accent-color: var(--primary);">
+      <input type="checkbox" id="hasTare" checked onchange="render()" style="width:20px; height:20px; margin:0;" />
     </label>
-
     <div class="deposit-hint" id="depositHint"></div>
 
-    <label class="field-label">Район доставки</label>
+    <span class="field-label">Район доставки</span>
     <select id="districtSelect" onchange="this.classList.remove('error')"></select>
 
-    <input type="text" id="address" placeholder="Адрес (улица, дом, подъезд, кв)" oninput="autoDetectDistrict(); this.classList.remove('error')" />
-    <input type="tel" id="phone" placeholder="Ваш телефон (+7 999 000-00-00)" oninput="this.classList.remove('error')" />
+    <span class="field-label">Адрес (улица, дом, подъезд, этаж, квартира)</span>
+    <input type="text" id="address" placeholder="Например: ул. Лермонтова, 42, кв. 15" oninput="this.classList.remove('error'); autoDetectDistrict()" />
 
-    <label class="field-label">Удобное время доставки</label>
+    <span class="field-label">Телефон для связи</span>
+    <input type="tel" id="phone" placeholder="+7 (914) 000-00-00" oninput="this.classList.remove('error')" />
+
+    <span class="field-label">Удобное время доставки</span>
     <select id="deliveryTime">
-      <option value="🚀 Ближайшее время (до 2 часов)">🚀 Ближайшее время (до 2 часов)</option>
-      <option value="🕒 Сегодня 14:00 – 18:00">🕒 Сегодня 14:00 – 18:00</option>
-      <option value="🌙 Сегодня 18:00 – 21:00">🌙 Сегодня 18:00 – 21:00</option>
-      <option value="☀️ Завтра утром 09:00 – 13:00">☀️ Завтра утром 09:00 – 13:00</option>
+      <option value="Ближайшее время (до 2 часов)">🚀 Ближайшее время (до 2 часов)</option>
+      <option value="Сегодня 14:00 – 18:00">🕒 Сегодня 14:00 – 18:00</option>
+      <option value="Сегодня 18:00 – 21:00">🌙 Сегодня 18:00 – 21:00</option>
+      <option value="Завтра утром 09:00 – 13:00">☀️ Завтра утром 09:00 – 13:00</option>
     </select>
 
-    <label class="field-label">Комментарий (по желанию)</label>
-    <textarea id="comment" placeholder="Домофон, этаж, пожелания..."></textarea>
+    <span class="field-label">Комментарий (по желанию)</span>
+    <textarea id="comment" placeholder="Код домофона, ориентир или просьба позвонить заранее"></textarea>
   </div>
 </div>
 
@@ -159,20 +161,22 @@
 
 <div class="modal" id="successModal">
   <div class="modal-content">
-    <h3 id="modalTitle" style="font-size:18px; margin-bottom:6px;">✅ Заявка отправлена!</h3>
-    <p id="modalSub" style="font-size:13px; color:#666; margin-bottom:6px;">Заказ передан в Telegram-чат водителей:</p>
+    <h3 id="modalTitle">✅ Заявка отправлена!</h3>
+    <p id="modalSub" style="font-size:13px; color:#666; margin-top:4px;">Заказ передан в Telegram-чат водителей:</p>
     <div class="tg-preview" id="tgMessageText"></div>
     <div class="modal-actions">
-      <button onclick="closeModal()" style="background:var(--primary); color:#fff;">Закрыть</button>
+      <button style="background:#eef6ff; color:var(--primary);" onclick="closeModal()">Закрыть</button>
     </div>
   </div>
 </div>
 
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbxJAeYTE4FBiQVjNZrYmNNCW0RFgtu_bMfmf-Ne1Dl6s30bZ2LpEFiXqRUv1pLizV-_wg/exec';  
-  if (tg) { tg.expand(); tg.ready(); }
+  const API_URL = 'https://script.google.com/macros/s/AKfycby2O4C2a_sbbiwiciVV_YAsf0AnOg2Ij-xtdD3vDJxRwHajAfbk3BT9c4jC2ufhZHWk5w/exec';
+
+  const tg = window.Telegram?.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
   const tgUser = tg?.initDataUnsafe?.user;
-  const tgUserId = tgUser?.id ? `tg_${tgUser.id}` : "web_guest";
+  const tgUserId = tgUser?.id || "guest";
 
   let appConfig = {
     id: "default",
@@ -183,14 +187,14 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxJAeYTE4FBiQVjNZrYmNNC
     emoji: "💧",
     logoUrl: "",
     tareDeposit: 350,
-    bonusEnabled: false,
+    bonusEnabled: true,
     bonusTarget: 10,
+    districts: ["Центр / 202–203 мкр", "Сайсары / Залог", "ДСК / Автодорожная", "Марха / ГРЭС"],
     products: [
-      { id: "p0", icon: "🫙", name: "Вода питьевая 19 л", desc: "Оборотная тара 19 л", price: 250, is19L: true },
-      { id: "p1", icon: "🧴", name: "Вода питьевая 5 л", desc: "Удобная бутыль с ручкой", price: 100, is19L: false },
-      { id: "p2", icon: "🚰", name: "Помпа на бутыль 19 л", desc: "Механическая помпа", price: 450, is19L: false }
-    ],
-    districts: ["Центр / 202–203 мкр", "Сайсары / Залог", "ДСК / Автодорожная", "Марха / ГРЭС"]
+      { id: "p0", name: "Вода питьевая 19 л", desc: "Артезианская вода высшей категории", price: 250, icon: "💧", is19L: true },
+      { id: "p1", name: "Вода 5 л", desc: "Удобная бутыль с ручкой", price: 100, icon: "🧴", is19L: false },
+      { id: "p2", name: "Помпа на бутыль 19 л", desc: "Механическая помпа с краном", price: 450, icon: "🚰", is19L: false }
+    ]
   };
 
   let cart = {};
@@ -198,9 +202,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxJAeYTE4FBiQVjNZrYmNNC
 
   async function initApp() {
     const urlParams = new URLSearchParams(window.location.search);
-    let companyId = urlParams.get("id") || tg?.initDataUnsafe?.start_param || localStorage.getItem("last_company_id");
-
-    if (companyId && companyId !== "default") {
+    const companyId = urlParams.get("id");
+    if (companyId) {
       document.getElementById("loader").style.display = "flex";
       try {
         const res = await fetch(`${API_URL}?action=getCompany&id=${encodeURIComponent(companyId)}`);
@@ -208,31 +211,29 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxJAeYTE4FBiQVjNZrYmNNC
         if (data.status === "ok" && data.company) {
           const c = data.company;
           const extra = c.extra || {};
-          appConfig.id = c.id;
-          appConfig.name = c.name || appConfig.name;
-          appConfig.sub = c.sub || appConfig.sub;
-          appConfig.font = c.font || appConfig.font;
-          appConfig.color = c.color || appConfig.color;
-          appConfig.emoji = c.emoji || appConfig.emoji;
-          appConfig.logoUrl = c.logoUrl || "";
-          appConfig.tareDeposit = Number(extra.tareDeposit) || 350;
-          appConfig.bonusEnabled = Boolean(extra.bonusEnabled);
-          appConfig.bonusTarget = Math.max(3, Number(extra.bonusTarget) || 10);
-
-          if (Array.isArray(extra.products) && extra.products.length > 0) {
-            appConfig.products = extra.products.map((item, idx) => ({
-              id: "p" + idx,
-              icon: item.is19L ? "🫙" : (/помпа|кулер/i.test(item.name) ? "🚰" : "🧴"),
-              name: item.name,
-              desc: item.is19L ? "Оборотная тара 19 л" : "Товар для доставки",
-              price: Number(item.price) || 0,
-              is19L: Boolean(item.is19L)
-            }));
-          }
-          if (Array.isArray(extra.districts) && extra.districts.length > 0) {
-            appConfig.districts = extra.districts;
-          }
-          localStorage.setItem("last_company_id", c.id);
+          appConfig = {
+            id: c.id,
+            name: c.name || appConfig.name,
+            sub: c.sub || appConfig.sub,
+            font: c.font || "Inter",
+            color: c.color || "#0077ff",
+            emoji: c.emoji || "💧",
+            logoUrl: c.logoUrl || "",
+            tareDeposit: Number(extra.tareDeposit) || 350,
+            bonusEnabled: extra.bonusEnabled !== false,
+            bonusTarget: Number(extra.bonusTarget) || 10,
+            districts: (extra.districts && extra.districts.length) ? extra.districts : appConfig.districts,
+            products: (extra.products && extra.products.length)
+              ? extra.products.map((p, idx) => ({
+                  id: "p" + idx,
+                  name: p.name,
+                  desc: p.is19L ? "Бутыль 19 л (с обменом или залогом)" : "Доставка до двери",
+                  price: Number(p.price) || 0,
+                  icon: p.is19L ? "💧" : "🧴",
+                  is19L: Boolean(p.is19L)
+                }))
+              : appConfig.products
+          };
         }
       } catch (e) {
         console.error("Ошибка загрузки витрины:", e);
@@ -346,10 +347,14 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxJAeYTE4FBiQVjNZrYmNNC
       localStorage.setItem(getBonusKey(), Math.max(0, current - order.earnedStamps));
     }
 
-    const cancelMsg = `🚫 ОТМЕНА ЗАКАЗА (${appConfig.name})\n` +
-      `Район: [${order.district.toUpperCase()}]\n` +
-      `Адрес: ${order.address}\n` +
-      `Телефон: ${order.phone}\n` +
+    const cancelMsg = `🚫 ОТМЕНА ЗАКАЗА (${appConfig.name})
+` +
+      `Район: [${order.district.toUpperCase()}]
+` +
+      `Адрес: ${order.address}
+` +
+      `Телефон: ${order.phone}
+` +
       `Клиент отменил заказ до выезда машины.`;
 
     if (appConfig.id !== "default") {
@@ -440,65 +445,61 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxJAeYTE4FBiQVjNZrYmNNC
     const depositHint = document.getElementById("depositHint");
     if (tareFee > 0) {
       depositHint.classList.add("show");
-      depositHint.innerText = `⚠️ У вас нет бутыли на обмен — добавится залог ${tareFee} ₽ за ${count19L} шт.`;
+      depositHint.innerText = `⚠️ Нет тары на обмен: добавится залог за ${count19L} пуст. бут. × ${appConfig.tareDeposit} ₽ = +${tareFee} ₽`;
     } else {
       depositHint.classList.remove("show");
     }
-    const finalTotal = total + tareFee;
 
-    const hasActive = Boolean(localStorage.getItem(getActiveOrderKey()));
+    const finalTotal = total + tareFee;
     const btn = document.getElementById("orderBtn");
-    if (hasActive) {
-      btn.disabled = true;
-      btn.innerText = "У вас уже есть активный заказ";
-    } else if (total === 0) {
+    if (total > 0) {
+      btn.disabled = false;
+      btn.innerText = `Заказать воду • ${finalTotal} ₽`;
+    } else {
       btn.disabled = true;
       btn.innerText = "Выберите воду";
-    } else {
-      btn.disabled = false;
-      const neededPaid = appConfig.bonusTarget - 1;
-      const bonusReady = appConfig.bonusEnabled && getBonusCount() >= neededPaid && count19L > 0;
-      btn.innerText = `Заказать • ${finalTotal} ₽` + (bonusReady ? " + 🎁 1 бут." : "");
     }
   }
 
   async function submitOrder() {
-    if (localStorage.getItem(getActiveOrderKey())) return;
     const districtEl = document.getElementById("districtSelect");
     const addressEl = document.getElementById("address");
     const phoneEl = document.getElementById("phone");
-    const district = districtEl.value;
+    const district = districtEl.value.trim();
     const address = addressEl.value.trim();
     const phone = phoneEl.value.trim();
 
-    let valid = true;
-    if (!district) { districtEl.classList.add("error"); valid = false; }
-    if (!address) { addressEl.classList.add("error"); valid = false; }
-    if (!phone) { phoneEl.classList.add("error"); valid = false; }
-    if (!valid) return;
+    let hasError = false;
+    if (!district) { districtEl.classList.add("error"); hasError = true; }
+    if (!address) { addressEl.classList.add("error"); hasError = true; }
+    if (!phone) { phoneEl.classList.add("error"); hasError = true; }
+    if (hasError) {
+      alert("Пожалуйста, выберите район, укажите адрес и телефон для связи.");
+      return;
+    }
 
     const btn = document.getElementById("orderBtn");
     btn.disabled = true;
     btn.innerText = "⏳ Отправляем заявку...";
 
+    localStorage.setItem("water_address", address);
+    localStorage.setItem("water_phone", phone);
+    localStorage.setItem("water_district_" + appConfig.id, district);
+
     const savedByName = {};
-    let itemsText = [];
     let total = 0;
     let count19L = 0;
+    const itemsText = [];
 
     appConfig.products.forEach(p => {
       const qty = cart[p.id] || 0;
       if (qty > 0) {
         savedByName[p.name] = qty;
-        itemsText.push(`• ${p.name} × ${qty} шт. (${qty * p.price} ₽)`);
         total += qty * p.price;
         if (p.is19L) count19L += qty;
+        itemsText.push(`• ${p.name} × ${qty} = ${qty * p.price} ₽`);
       }
     });
-
-    localStorage.setItem("water_district_" + appConfig.id, district);
-    localStorage.setItem("water_address", address);
-    localStorage.setItem("water_phone", phone);
     localStorage.setItem("water_last_by_name_" + appConfig.id, JSON.stringify(savedByName));
 
     let gotGift = false;
@@ -524,15 +525,26 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxJAeYTE4FBiQVjNZrYmNNC
     const comment = document.getElementById("comment").value.trim();
     const clientTag = tgUser?.username ? `@${tgUser.username}` : (tgUser?.first_name || "Клиент");
 
-    const msg = `🚚 РАЙОН: [${district.toUpperCase()}]\n` +
-      `💧 ЗАКАЗ (${appConfig.name})\n\n` +
-      itemsText.join("\n") +
-      `\nТара на обмен: ${hasTare ? "Да" : `Нет (+${tareFee} ₽ залог)`}` +
-      `\n💰 Итого: ${finalTotal} ₽\n\n` +
-      `📍 Адрес: ${address}\n` +
-      `📞 Телефон: ${phone} (${clientTag})\n` +
+    const msg = `🚚 РАЙОН: [${district.toUpperCase()}]
+` +
+      `💧 ЗАКАЗ (${appConfig.name})
+
+` +
+      itemsText.join("
+") +
+      `
+Тара на обмен: ${hasTare ? "Да" : `Нет (+${tareFee} ₽ залог)`}` +
+      `
+💰 Итого: ${finalTotal} ₽
+
+` +
+      `📍 Адрес: ${address}
+` +
+      `📞 Телефон: ${phone} (${clientTag})
+` +
       `🕒 Время: ${time}` +
-      (comment ? `\n💬 Комментарий: ${comment}` : "");
+      (comment ? `
+💬 Комментарий: ${comment}` : "");
 
     lastGeneratedMsg = msg;
 
