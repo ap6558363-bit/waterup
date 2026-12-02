@@ -614,26 +614,19 @@
       renderBonus();
     }
 
-    try {
+      try {
       await fetch(API_URL, {
         method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          action: 'createOrder',
+          action: 'sendOrder',
           companyId: appConfig.id,
-          orderId,
-          tgUserId,
-          tgUsername: tgUser && tgUser.username ? tgUser.username : '',
+          district: distWrap.style.display !== 'none' ? distEl.value : '',
           address: addrEl.value.trim(),
-          district: distEl.value,
           phone: phoneEl.value.trim(),
-          payment: selectedPay,
-          deliveryTime: document.getElementById('deliveryTime').value,
-          comment: commentVal,
-          totalSum: finalSum,
-          itemsCount: totalItems,
-          message: msg
+          itemsSummary: lines.join(', '),
+          total: finalSum,
+          time: document.getElementById('deliveryTime').value,
+          messageText: msg
         })
       });
     } catch (e) {
