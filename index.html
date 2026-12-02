@@ -670,33 +670,37 @@
     });
   }
 
-  async function cancelActiveOrder() {
+   async function cancelActiveOrder() {
     const active = JSON.parse(localStorage.getItem(`water_active_${appConfig.id}`) || 'null');
     if (!active) return;
     if (!confirm('Отменить текущий заказ?')) return;
 
     const btn = document.getElementById('cancelBtn');
     btn.disabled = true;
-    btn.innerText = 'Отменяем...';
+    btn.innerText = '⏳ Отменяем...';
+
+    const cancelMsg =
+      `🚫 ОТМЕНА ЗАКАЗА #${active.orderId || ''} (${appConfig.name})\n\n` +
+      (active.text || 'Клиент отменил заказ с сайта.');
 
     try {
       await fetch(API_URL, {
         method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'cancelOrder',
           companyId: appConfig.id,
-          orderId: active.orderId,
-          tgUserId
+          messageText: cancelMsg
         })
       });
-    } catch (e) {}
+    } catch (e) {
+      console.error('Ошибка отмены заказа:', e);
+    }
 
     localStorage.removeItem(`water_active_${appConfig.id}`);
     btn.disabled = false;
     btn.innerText = '❌ Отменить заказ';
     checkActiveOrder();
+    alert('Заказ отменён. Уведомление отправлено водителям.');
   }
 
   initApp();
