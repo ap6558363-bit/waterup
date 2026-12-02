@@ -580,33 +580,20 @@
 
     const payNames = { cash: 'Наличными курьеру', card: 'Картой курьеру', transfer: 'Переводом по реквизитам' };
     const orderId = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
-    const districtText = distWrap.style.display !== 'none' ? `Район: ${distEl.value}
-` : '';
+       const districtText = distWrap.style.display !== 'none' ? `Район: ${distEl.value}\n` : '';
     const commentVal = document.getElementById('comment').value.trim();
 
     const msg =
-      `💧 НОВЫЙ ЗАКАЗ #${orderId}
-` +
-      `Компания: ${appConfig.name}
-
-` +
-      `📦 Состав:
-${lines.join('
-')}
-
-` +
-      `💰 Итого к оплате: ${finalSum} ₽
-` +
-      `💳 Оплата: ${payNames[selectedPay] || selectedPay}
-` +
+      `💧 НОВЫЙ ЗАКАЗ #${orderId}\n` +
+      `Компания: ${appConfig.name}\n\n` +
+      `📦 Состав:\n${lines.join('\n')}\n\n` +
+      `💰 Итого к оплате: ${finalSum} ₽\n` +
+      `💳 Оплата: ${payNames[selectedPay] || selectedPay}\n` +
       `${districtText}` +
-      `📍 Адрес: ${addrEl.value.trim()}
-` +
-      `📞 Телефон: ${phoneEl.value.trim()}
-` +
+      `📍 Адрес: ${addrEl.value.trim()}\n` +
+      `📞 Телефон: ${phoneEl.value.trim()}\n` +
       `🕒 Время: ${document.getElementById('deliveryTime').value}` +
-      (commentVal ? `
-💬 Комментарий: ${commentVal}` : '');
+      (commentVal ? `\n💬 Комментарий: ${commentVal}` : '');
 
     lastGeneratedMsg = msg;
 
