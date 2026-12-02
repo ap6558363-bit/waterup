@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WaterUp — Конструктор витрины доставки воды</title>
+  <title>WaterUp — Конструктор витрины доставки</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
     body { background: #f0f2f5; color: #1c1e21; padding: 20px 16px 60px; }
-    .layout { max-width: 960px; margin: 0 auto; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 24px; align-items: start; }
-    @media (max-width: 768px) { .layout { grid-template-columns: 1fr; } }
+    .layout { max-width: 980px; margin: 0 auto; display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 24px; align-items: start; }
+    @media (max-width: 780px) { .layout { grid-template-columns: 1fr; } }
 
     .panel { background: #fff; border-radius: 20px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
     h1 { font-size: 22px; margin-bottom: 6px; }
     .subtitle { font-size: 14px; color: #666; margin-bottom: 20px; }
-    .step-title { font-size: 15px; font-weight: 700; margin: 22px 0 10px; color: #0077ff; }
+    .step-title { font-size: 15px; font-weight: 700; margin: 24px 0 10px; color: #0077ff; border-top: 1px solid #f0f2f5; padding-top: 16px; }
 
     label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #444; }
     input[type="text"], input[type="number"], input[type="url"] {
@@ -21,6 +21,7 @@
       font-size: 14px; margin-bottom: 12px; outline: none; transition: 0.2s;
     }
     input:focus { border-color: #0077ff; }
+    .hint-small { font-size: 12px; color: #777; margin: -6px 0 12px; line-height: 1.4; }
 
     .font-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
     .font-btn { padding: 10px; border: 2px solid #e5e9f0; border-radius: 12px; background: #fff; cursor: pointer; text-align: left; transition: 0.2s; }
@@ -31,7 +32,7 @@
     .color-dot { width: 34px; height: 34px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: 0.2s; }
     .color-dot.active { transform: scale(1.15); border-color: #1c1e21; }
 
-    .emoji-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .emoji-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .emoji-btn { width: 40px; height: 40px; border-radius: 10px; border: 2px solid #e5e9f0; background: #fff; font-size: 20px; cursor: pointer; }
     .emoji-btn.active { border-color: #0077ff; background: #f0f7ff; }
 
@@ -45,28 +46,42 @@
     .del-btn { background: #ffecec; color: #d9534f; border: none; width: 36px; height: 36px; border-radius: 10px; cursor: pointer; font-weight: bold; flex-shrink: 0; }
     .add-btn { background: #eef6ff; color: #0077ff; border: 1px dashed #0077ff; padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; width: 100%; margin-bottom: 10px; }
 
-    .bonus-box { background: #f8fafc; border: 1px solid #e5e9f0; border-radius: 14px; padding: 14px; }
-    .switch-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; }
+    .box-card { background: #f8fafc; border: 1px solid #e5e9f0; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .switch-row { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; font-weight: 600; cursor: pointer; padding: 4px 0; }
+    .switch-row + .switch-row { margin-top: 8px; padding-top: 8px; border-top: 1px solid #e9edf3; }
 
     .create-btn { width: 100%; background: #0077ff; color: #fff; border: none; padding: 16px; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 18px; box-shadow: 0 6px 16px rgba(0,119,255,0.25); }
     .create-btn:disabled { background: #94b8e8; cursor: wait; }
 
+    /* Макет телефона */
     .phone-wrap { position: sticky; top: 20px; }
-    .phone-frame { background: #f4f6f9; border: 10px solid #1c1e21; border-radius: 36px; padding: 14px; max-width: 340px; margin: 0 auto; box-shadow: 0 15px 35px rgba(0,0,0,0.15); }
-    .preview-header { background: #0077ff; color: #fff; padding: 16px; border-radius: 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; transition: 0.3s; }
+    .phone-frame { background: #f4f6f9; border: 10px solid #1c1e21; border-radius: 36px; padding: 14px; max-width: 340px; margin: 0 auto; box-shadow: 0 15px 35px rgba(0,0,0,0.15); position: relative; overflow: hidden; }
+    .preview-header { background: #0077ff; color: #fff; padding: 16px; border-radius: 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; transition: 0.3s; position: relative; z-index: 2; }
     .preview-logo { width: 44px; height: 44px; border-radius: 12px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 22px; overflow: hidden; flex-shrink: 0; }
     .preview-logo img { width: 100%; height: 100%; object-fit: cover; }
-    .preview-title { font-size: 17px; font-weight: 700; line-height: 1.2; }
+    .preview-title { font-size: 16px; font-weight: 700; line-height: 1.2; }
     .preview-sub { font-size: 11px; opacity: 0.9; margin-top: 3px; }
-    .preview-bonus { background: #fff; border-radius: 12px; padding: 10px; margin-bottom: 10px; font-size: 11px; border: 1px solid #e0e0e0; }
-    .preview-card { background: #fff; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+    .weather-pill { display: inline-block; background: rgba(255,255,255,0.22); padding: 2px 8px; border-radius: 99px; font-size: 10.5px; font-weight: 600; margin-top: 5px; }
+    .preview-bonus { background: #fff; border-radius: 12px; padding: 10px; margin-bottom: 10px; font-size: 11px; border: 1px solid #e0e0e0; position: relative; z-index: 2; }
+    .preview-card { background: #fff; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; position: relative; z-index: 2; }
     .preview-tag { display: inline-block; background: #fff; padding: 4px 10px; border-radius: 8px; font-size: 11px; margin: 2px; border: 1px solid #e0e0e0; }
-    .preview-btn { width: 100%; padding: 12px; border-radius: 12px; border: none; color: #fff; font-weight: 700; font-size: 14px; margin-top: 10px; background: #0077ff; }
+    .preview-btn { width: 100%; padding: 12px; border-radius: 12px; border: none; color: #fff; font-weight: 700; font-size: 14px; margin-top: 10px; background: #0077ff; position: relative; z-index: 2; }
+
+    /* Лёгкий CSS-снег в превью */
+    .snow-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
+    .flake { position: absolute; top: -15px; color: #9ec5fe; font-size: 12px; opacity: 0.85; animation: fall linear infinite; }
+    @keyframes fall { to { transform: translateY(540px); } }
 
     .result-box { display: none; margin-top: 20px; background: #e8f8f0; border: 1px solid #a3e4c1; padding: 18px; border-radius: 16px; }
-    .link-copy { width: 100%; padding: 10px; background: #fff; border: 1px solid #ccc; border-radius: 8px; font-size: 13px; font-weight: 600; margin: 8px 0; }
+    .result-box h3 { font-size: 15px; margin-bottom: 6px; color: #14532d; }
+    .result-box p { font-size: 13px; color: #166534; margin-bottom: 6px; line-height: 1.4; }
+    .link-copy { width: 100%; padding: 10px; background: #fff; border: 1px solid #86efac; border-radius: 8px; font-size: 13px; font-weight: 600; margin: 6px 0 12px; }
+    .qr-wrap { background: #fff; border-radius: 14px; padding: 14px; text-align: center; margin: 10px 0 14px; border: 1px solid #bbf7d0; }
+    .qr-wrap img { width: 170px; height: 170px; display: block; margin: 0 auto 8px; }
+    .qr-dl-btn { display: inline-block; background: #15803d; color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; }
     .tg-connect-btn { display: block; text-align: center; background: #24A1DE; color: #fff; text-decoration: none; padding: 13px; border-radius: 12px; font-weight: 700; font-size: 14px; margin-top: 12px; }
-    .code-badge { display: inline-block; background: #fff; border: 1px dashed #2d6a4f; padding: 6px 12px; border-radius: 8px; font-family: monospace; font-size: 15px; font-weight: 700; margin-top: 6px; color: #1b4332; }
+    .code-badge { display: inline-block; background: #fff; border: 1px dashed #2d6a4f; padding: 6px 12px; border-radius: 8px; font-family: monospace; font-size: 15px; font-weight: 700; margin-top: 4px; color: #1b4332; }
+    .admin-warn { background: #fef9c3; border: 1px solid #fde047; color: #854d0e; padding: 8px 10px; border-radius: 8px; font-size: 12px; margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -74,278 +89,412 @@
 <div class="layout">
   <div class="panel">
     <h1>💧 WaterUp — Конструктор витрины</h1>
-    <p class="subtitle">Создайте персональную страницу заказа воды за 2 минуты и подключите Telegram-чат водителей.</p>
+    <p class="subtitle">Создайте страницу заказа доставки для любого города за 2 минуты и подключите Telegram-чат.</p>
 
-    <div class="step-title">1. Внешний вид и бренд</div>
+    <div class="step-title" style="border-top:none; padding-top:0; margin-top:0;">1. Город, бренд и атмосфера</div>
+    <label>Город доставки</label>
+    <input type="text" id="compCity" value="Якутск" placeholder="Например: Якутск, Новосибирск, Москва" oninput="onCityChange()" />
+    <p class="hint-small">По городу витрина автоматически покажет реальную температуру на улице.</p>
+
     <label>Название вашей доставки</label>
     <input type="text" id="compName" value="Норд Вода Якутск" oninput="updatePreview()" />
 
     <label>Слоган или график работы</label>
     <input type="text" id="compSub" value="Доставка за 2 часа • 09:00 – 21:00" oninput="updatePreview()" />
 
+    <div class="box-card">
+      <label class="switch-row">
+        <span>🌡️ Показывать температуру на улице в шапке</span>
+        <input type="checkbox" id="showWeather" checked onchange="updatePreview()" />
+      </label>
+      <label class="switch-row">
+        <span>❄️ Зимний режим (лёгкий падающий снег)</span>
+        <input type="checkbox" id="snowEnabled" checked onchange="updatePreview()" />
+      </label>
+    </div>
+
     <label>Стиль шрифта</label>
     <div class="font-grid">
-      <button class="font-btn active" style="font-family: 'Inter', sans-serif;" onclick="setFont('Inter', this)">Современный <span>Чёткий (Inter)</span></button>
-      <button class="font-btn" style="font-family: 'Nunito', sans-serif;" onclick="setFont('Nunito', this)">Дружелюбный <span>Округлый (Nunito)</span></button>
-      <button class="font-btn" style="font-family: 'Montserrat', sans-serif;" onclick="setFont('Montserrat', this)">Уверенный <span>Яркий (Montserrat)</span></button>
-      <button class="font-btn" style="font-family: 'Playfair Display', serif;" onclick="setFont('Playfair Display', this)">Премиум <span>С засечками</span></button>
+      <button type="button" class="font-btn active" style="font-family: 'Inter', sans-serif;" onclick="setFont('Inter', this)">Современный <span>Чёткий (Inter)</span></button>
+      <button type="button" class="font-btn" style="font-family: 'Nunito', sans-serif;" onclick="setFont('Nunito', this)">Дружелюбный <span>Округлый (Nunito)</span></button>
+      <button type="button" class="font-btn" style="font-family: 'Montserrat', sans-serif;" onclick="setFont('Montserrat', this)">Уверенный <span>Яркий (Montserrat)</span></button>
+      <button type="button" class="font-btn" style="font-family: 'Playfair Display', serif;" onclick="setFont('Playfair Display', this)">Премиум <span>С засечками</span></button>
     </div>
 
     <label>Фирменный цвет</label>
     <div class="color-row">
       <div class="color-dot active" style="background:#0077ff;" onclick="setColor('#0077ff', this)"></div>
-      <div class="color-dot" style="background:#00897b;" onclick="setColor('#00897b', this)"></div>
-      <div class="color-dot" style="background:#0288d1;" onclick="setColor('#0288d1', this)"></div>
-      <div class="color-dot" style="background:#3949ab;" onclick="setColor('#3949ab', this)"></div>
-      <div class="color-dot" style="background:#e53935;" onclick="setColor('#e53935', this)"></div>
-      <input type="color" id="customColor" value="#0077ff" onchange="setColor(this.value, null)" style="width:36px; height:36px; border:none; background:none; cursor:pointer;">
+      <div class="color-dot" style="background:#00a86b;" onclick="setColor('#00a86b', this)"></div>
+      <div class="color-dot" style="background:#ff6b00;" onclick="setColor('#ff6b00', this)"></div>
+      <div class="color-dot" style="background:#d9534f;" onclick="setColor('#d9534f', this)"></div>
+      <div class="color-dot" style="background:#8e44ad;" onclick="setColor('#8e44ad', this)"></div>
+      <input type="color" id="customColor" value="#0077ff" onchange="setColor(this.value)" style="width:40px; height:40px; border:none; border-radius:50%; cursor:pointer; padding:0; background:transparent;" />
     </div>
 
     <label>Иконка или ссылка на логотип</label>
-    <div class="emoji-row">
-      <button class="emoji-btn active" onclick="setEmoji('💧', this)">💧</button>
-      <button class="emoji-btn" onclick="setEmoji('🏔️', this)">🏔️</button>
-      <button class="emoji-btn" onclick="setEmoji('💎', this)">💎</button>
-      <button class="emoji-btn" onclick="setEmoji('❄️', this)">❄️</button>
-      <button class="emoji-btn" onclick="setEmoji('🌊', this)">🌊</button>
+    <div class="emoji-row" id="emojiRow">
+      <button type="button" class="emoji-btn active" onclick="setEmoji('💧', this)">💧</button>
+      <button type="button" class="emoji-btn" onclick="setEmoji('🏔️', this)">🏔️</button>
+      <button type="button" class="emoji-btn" onclick="setEmoji('💎', this)">💎</button>
+      <button type="button" class="emoji-btn" onclick="setEmoji('❄️', this)">❄️</button>
+      <button type="button" class="emoji-btn" onclick="setEmoji('🌊', this)">🌊</button>
+      <button type="button" class="emoji-btn" onclick="setEmoji('🚚', this)">🚚</button>
     </div>
-    <input type="url" id="logoUrl" placeholder="Или вставьте ссылку на картинку (https://...)" oninput="updatePreview()" />
+    <input type="url" id="logoUrl" placeholder="https://example.com/logo.png" oninput="updatePreview()" />
 
     <div class="step-title">2. Товары и цены</div>
     <div id="productsInputs"></div>
-    <button class="add-btn" onclick="addProductRow()">+ Добавить товар</button>
+    <button type="button" class="add-btn" onclick="addProductRow()">+ Добавить товар</button>
+    <label>Залог за новую пустую бутыль 19 л (если у клиента нет на обмен), ₽</label>
+    <input type="number" id="tareDeposit" value="0" min="0" oninput="updatePreview()" />
+    <p class="hint-small">Если у вас не вода 19 л, укажите 0 и снимите галочку «Бутыль 19 л» у товаров.</p>
 
-    <label style="margin-top:8px;">Залог за новую пустую бутыль 19 л (если у клиента нет на обмен), ₽</label>
-    <input type="number" id="tareDeposit" value="350" />
-
-    <div class="step-title">3. Районы доставки</div>
+    <div class="step-title">3. Районы доставки (можно оставить пустым)</div>
     <div id="districtsInputs"></div>
-    <button class="add-btn" onclick="addDistrictRow()">+ Добавить район</button>
+    <button type="button" class="add-btn" onclick="addDistrictRow()">+ Добавить район</button>
+    <p class="hint-small">Если удалить все районы, витрина скроет выбор района и будет принимать только адрес.</p>
 
-    <div class="step-title">4. Бонусная программа (по желанию)</div>
-    <div class="bonus-box">
+    <div class="step-title">4. Способы оплаты и перевод</div>
+    <div class="box-card">
       <label class="switch-row">
-        <span>Дарить бутыль 19 л постоянным клиентам</span>
+        <span>Наличными при получении</span>
+        <input type="checkbox" id="payCash" checked onchange="updatePreview()" />
+      </label>
+      <label class="switch-row">
+        <span>Картой курьеру</span>
+        <input type="checkbox" id="payCard" checked onchange="updatePreview()" />
+      </label>
+      <label class="switch-row">
+        <span>Перевод на карту / телефон</span>
+        <input type="checkbox" id="payTransfer" onchange="toggleTransferField(); updatePreview();" />
+      </label>
+      <div id="transferDetails" style="display:none; margin-top:10px;">
+        <label>Номер телефона и банк для перевода (покажется клиенту после заказа)</label>
+        <input type="text" id="transferInfo" placeholder="Например: +7 999 123-45-67, Сбербанк" oninput="updatePreview()" />
+      </div>
+    </div>
+
+    <div class="step-title">5. Бонусная программа (по желанию)</div>
+    <div class="box-card">
+      <label class="switch-row">
+        <span>Включить бонусную программу</span>
         <input type="checkbox" id="bonusEnabled" checked onchange="updatePreview()" />
       </label>
-      <div id="bonusSettings" style="margin-top:12px;">
+      <div id="bonusSettings" style="margin-top:10px;">
         <label>Каждую какую по счёту бутыль дарить?</label>
         <input type="number" id="bonusTarget" value="10" min="3" oninput="updatePreview()" />
       </div>
     </div>
 
+    <div class="step-title">6. Реквизиты компании (для согласия 152-ФЗ)</div>
+    <label>Наименование ИП / ООО и ИНН</label>
+    <input type="text" id="legalName" placeholder="ИП Иванов И.И., ИНН 123456789012" oninput="updatePreview()" />
+    <p class="hint-small">Указывается в согласии на обработку персональных данных на вашей витрине.</p>
+
     <button class="create-btn" id="createBtn" onclick="saveCompany()">✨ Создать мою витрину</button>
 
     <div class="result-box" id="resultBox">
-      <h3>🎉 Витрина создана! Шаг 1 — ваша ссылка для клиентов:</h3>
-      <p>Вставьте эту ссылку в 2ГИС, Telegram-канал или распечатайте QR-кодом на бутыли.</p>
-      <input type="text" id="finalUrl" class="link-copy" readonly onclick="this.select()" />
-      <h3>📲 Шаг 2 — подключите чат водителей за 10 секунд:</h3>
-      <p>1. Нажмите кнопку ниже и добавьте бота @voda_zakaz_ykt_bot в вашу группу водителей.</p>
-      <p>2. Отправьте в эту группу команду привязки:</p>
+      <h3>🎉 Витрина создана! Шаг 1 — ссылка и QR-код для клиентов:</h3>
+      <p>Разместите ссылку в 2ГИС и соцсетях или скачайте готовый QR-код для наклейки на бутыли:</p>
+      <input type="text" id="finalUrl" class="link-copy" readonly />
+      <div class="qr-wrap">
+        <img id="qrImage" src="" alt="QR-код" />
+        <button class="qr-dl-btn" onclick="downloadQr()">⬇️ Скачать QR-код (PNG)</button>
+      </div>
+      <p><strong>📲 Шаг 2 — подключите чат водителей за 10 секунд:</strong></p>
+      <p>1. Добавьте бота @voda_zakaz_ykt_bot в вашу группу водителей.</p>
+      <div class="admin-warn">⚠️ Важно: сразу назначьте бота администратором группы, иначе Telegram скроет от него команду привязки.</div>
+      <p>2. Отправьте в эту группу команду:</p>
       <div class="code-badge" id="linkCommandText">/link w0000</div>
-      <a href="#" id="tgGroupBtn" class="tg-connect-btn" target="_blank">➕ Добавить бота в группу Telegram</a>
+      <a id="tgGroupBtn" class="tg-connect-btn" href="#" target="_blank">➕ Добавить бота в группу Telegram</a>
     </div>
-  </div>
+  </div> <!-- close panel -->
 
+  <!-- Preview phone -->
   <div class="phone-wrap">
     <div class="phone-frame" id="phoneFrame">
+      <div class="snow-layer" id="snowLayer"></div>
       <div class="preview-header" id="prevHeader">
         <div class="preview-logo" id="prevLogo">💧</div>
         <div>
           <div class="preview-title" id="prevTitle">Норд Вода Якутск</div>
           <div class="preview-sub" id="prevSub">Доставка за 2 часа • 09:00 – 21:00</div>
+          <div class="weather-pill" id="prevWeather" style="display:inline-block;">❄️ -38°C • Якутск</div>
         </div>
       </div>
       <div class="preview-bonus" id="prevBonusBox">
         <div id="prevBonusTitle">🎁 10-я бутыль 19 л в подарок</div>
-        <div id="prevBonusDots" style="font-size:16px; margin-top:4px;">💧 💧 💧 ⚪ ⚪ ⚪ ⚪ ⚪ ⚪ 🎁</div>
+        <div id="prevBonusDots">💧 💧 💧 ⚪ ⚪ ⚪ ⚪ ⚪ ⚪ 🎁</div>
       </div>
       <div id="prevProducts"></div>
-      <div style="font-size:12px; font-weight:600; margin:8px 0 4px;">Районы доставки:</div>
-      <div id="prevDistricts"></div>
-      <button class="preview-btn" id="prevBtn">Заказать воду</button>
+      <div id="prevDistWrap" style="display:none;">
+        <div style="font-size:11px; font-weight:600; margin:6px 0 4px;">Районы доставки:</div>
+        <div id="prevDistricts"></div>
+      </div>
+      <button class="preview-btn" id="prevBtn">Оформить заказ</button>
     </div>
   </div>
-</div>
+</div> <!-- close layout -->
 
 <script>
-  const API_URL = 'https://script.google.com/macros/s/AKfycby2O4C2a_sbbiwiciVV_YAsf0AnOg2Ij-xtdD3vDJxRwHajAfbk3BT9c4jC2ufhZHWk5w/exec';
-  const BOT_USERNAME = "voda_zakaz_ykt_bot";
+const API_URL = 'google.com';
+const BOT_USERNAME = "voda_zakaz_ykt_bot";
+let state = {
+  font: 'Inter',
+  color: '#0077ff',
+  emoji: '💧',
+  products: [
+    { name: 'Вода питьевая 19 л', price: 250, is19L: true },
+    { name: 'Вода 5 л', price: 100, is19L: false },
+    { name: 'Помпа на бутыль 19 л', price: 450, is19L: false }
+  ],
+  districts: ['Центр / 202–203 мкр', 'Сайсары / Залог', 'ДСК / Автодорожная', 'Марха / ГРЭС'],
+  yakutskDefaultsCleared: false
+};
 
-  let state = {
-    font: 'Inter',
-    color: '#0077ff',
-    emoji: '💧',
-    products: [
-      { name: 'Вода питьевая 19 л', price: 250, is19L: true },
-      { name: 'Вода 5 л', price: 100, is19L: false },
-      { name: 'Помпа на бутыль 19 л', price: 450, is19L: false }
-    ],
-    districts: ['Центр / 202–203 мкр', 'Сайсары / Залог', 'ДСК / Автодорожная', 'Марха / ГРЭС']
-  };
-
-  function setFont(fontName, btn) {
-    state.font = fontName;
-    document.querySelectorAll('.font-btn').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    updatePreview();
+// Вспомогательные функции (были утеряны при копировании, восстанавливаем)
+function onCityChange() {
+  const city = document.getElementById('compCity').value.trim();
+  if (city && city.toLowerCase() !== 'якутск' && !state.yakutskDefaultsCleared) {
+    state.districts = [];
+    state.yakutskDefaultsCleared = true;
+    renderInputs();
   }
+  updatePreview();
+}
 
-  function setColor(hex, dot) {
-    state.color = hex;
-    document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
-    if (dot) dot.classList.add('active');
-    document.getElementById('customColor').value = hex;
-    updatePreview();
-  }
+function toggleTransferField() {
+  document.getElementById('transferDetails').style.display =
+    document.getElementById('payTransfer').checked ? 'block' : 'none';
+}
 
-  function setEmoji(em, btn) {
-    state.emoji = em;
-    document.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-    updatePreview();
-  }
+function setFont(fontName, btn) {
+  state.font = fontName;
+  document.querySelectorAll('.font-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  updatePreview();
+}
 
-  function renderInputs() {
-    const prodContainer = document.getElementById('productsInputs');
-    prodContainer.innerHTML = state.products.map((p, idx) => `
-      <div class="prod-row">
-        <div class="prod-top">
-          <input type="text" placeholder="Название товара" value="${p.name.replace(/"/g, '&quot;')}" oninput="state.products[${idx}].name = this.value; updatePreview();" style="flex:2;" />
-          <input type="number" placeholder="Цена, ₽" value="${p.price}" oninput="state.products[${idx}].price = Number(this.value) || 0; updatePreview();" style="flex:1;" />
-          <button class="del-btn" onclick="removeProduct(${idx})">✕</button>
-        </div>
-        <label class="tare-check">
-          <input type="checkbox" ${p.is19L ? 'checked' : ''} onchange="state.products[${idx}].is19L = this.checked; updatePreview();" />
-          Бутыль 19 л (учитывать обмен тары и бонус)
-        </label>
+function setColor(hex, dot) {
+  state.color = hex;
+  document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+  if (dot) dot.classList.add('active');
+  document.getElementById('customColor').value = hex;
+  updatePreview();
+}
+
+function setEmoji(em, btn) {
+  state.emoji = em;
+  document.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  updatePreview();
+}
+
+// Рендеринг полей ввода товаров и районов
+function renderInputs() {
+  const prodContainer = document.getElementById('productsInputs');
+  prodContainer.innerHTML = state.products.map((p, idx) => `
+    <div class="prod-row">
+      <div class="prod-top">
+        <input type="text" placeholder="Название товара" value="${p.name.replace(/"/g, '&quot;')}" oninput="state.products[${idx}].name = this.value; updatePreview();" style="flex:2;" />
+        <input type="number" placeholder="Цена" value="${p.price}" oninput="state.products[${idx}].price = Number(this.value) || 0; updatePreview();" style="flex:1;" />
+        <button type="button" class="del-btn" onclick="removeProduct(${idx})">✕</button>
       </div>
-    `).join('');
+      <label class="tare-check">
+        <input type="checkbox" ${p.is19L ? 'checked' : ''} onchange="state.products[${idx}].is19L = this.checked; updatePreview();" />
+        Бутыль 19 л (учитывать обмен тары и бонус)
+      </label>
+    </div>
+  `).join('');
 
-    const distContainer = document.getElementById('districtsInputs');
-    distContainer.innerHTML = state.districts.map((d, idx) => `
-      <div class="list-item">
-        <input type="text" placeholder="Название района" value="${d.replace(/"/g, '&quot;')}" oninput="state.districts[${idx}] = this.value; updatePreview();" />
-        <button class="del-btn" onclick="removeDistrict(${idx})">✕</button>
-      </div>
-    `).join('');
-  }
+  const distContainer = document.getElementById('districtsInputs');
+  distContainer.innerHTML = state.districts.map((d, idx) => `
+    <div class="list-item">
+      <input type="text" placeholder="Название района" value="${d.replace(/"/g, '&quot;')}" oninput="state.districts[${idx}] = this.value; updatePreview();" />
+      <button type="button" class="del-btn" onclick="removeDistrict(${idx})">✕</button>
+    </div>
+  `).join('');
+}
 
-  function addProductRow() {
-    state.products.push({ name: '', price: 0, is19L: false });
-    renderInputs();
-    updatePreview();
-  }
-
-  function removeProduct(idx) {
-    state.products.splice(idx, 1);
-    renderInputs();
-    updatePreview();
-  }
-
-  function addDistrictRow() {
-    state.districts.push('');
-    renderInputs();
-    updatePreview();
-  }
-
-  function removeDistrict(idx) {
-    state.districts.splice(idx, 1);
-    renderInputs();
-    updatePreview();
-  }
-
-  function updatePreview() {
-    const name = document.getElementById('compName').value.trim() || 'Ваша доставка воды';
-    const sub = document.getElementById('compSub').value.trim() || '';
-    const logoUrl = document.getElementById('logoUrl').value.trim();
-    const bonusOn = document.getElementById('bonusEnabled').checked;
-    const bonusTarget = Math.max(3, Number(document.getElementById('bonusTarget').value) || 10);
-
-    document.getElementById('bonusSettings').style.display = bonusOn ? 'block' : 'none';
-    document.getElementById('prevBonusBox').style.display = bonusOn ? 'block' : 'none';
-
-    if (bonusOn) {
-      document.getElementById('prevBonusTitle').innerText = `🎁 ${bonusTarget}-я бутыль 19 л в подарок`;
-      let dots = '';
-      for (let i = 1; i < bonusTarget; i++) dots += i <= 3 ? '💧 ' : '⚪ ';
-      document.getElementById('prevBonusDots').innerText = (dots + '🎁').trim();
-    }
-
-    document.getElementById('phoneFrame').style.fontFamily = `'${state.font}', sans-serif`;
-    document.getElementById('prevTitle').style.fontFamily = `'${state.font}', sans-serif`;
-    document.getElementById('prevHeader').style.background = state.color;
-    document.getElementById('prevBtn').style.background = state.color;
-    document.getElementById('prevTitle').innerText = name;
-    document.getElementById('prevSub').innerText = sub;
-
-    const logoBox = document.getElementById('prevLogo');
-    if (logoUrl) {
-      logoBox.innerHTML = `<img src="${logoUrl}" onerror="this.parentElement.innerText='${state.emoji}'">`;
-    } else {
-      logoBox.innerText = state.emoji;
-    }
-
-    document.getElementById('prevProducts').innerHTML = state.products.map(p => `
-      <div class="preview-card">
-        <span>${p.name}</span>
-        <strong style="color:${state.color}">${p.price} ₽</strong>
-      </div>
-    `).join('');
-
-    document.getElementById('prevDistricts').innerHTML = state.districts.map(d => `<span class="preview-tag">${d}</span>`).join('');
-  }
-
-  async function saveCompany() {
-    const btn = document.getElementById('createBtn');
-    const name = document.getElementById('compName').value.trim();
-    if (!name) { alert("Введите название вашей компании"); return; }
-    btn.disabled = true;
-    btn.innerText = "⏳ Создаём вашу витрину...";
-
-    const payload = {
-      action: "registerCompany",
-      name: name,
-      sub: document.getElementById('compSub').value.trim(),
-      font: state.font,
-      color: state.color,
-      emoji: state.emoji,
-      logoUrl: document.getElementById('logoUrl').value.trim(),
-      extra: {
-        products: state.products.filter(p => p.name.trim()),
-        districts: state.districts.filter(d => d.trim()),
-        tareDeposit: Number(document.getElementById('tareDeposit').value) || 350,
-        bonusEnabled: document.getElementById('bonusEnabled').checked,
-        bonusTarget: Math.max(3, Number(document.getElementById('bonusTarget').value) || 10)
-      }
-    };
-
-    try {
-      const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
-      const data = await res.json();
-      if (data.status === "ok" && data.id) {
-        const baseUrl = window.location.href.split('?')[0].replace('register.html', '');
-        const cleanBase = baseUrl.endsWith('/') ? baseUrl : baseUrl + '/';
-        const storefrontUrl = `${cleanBase}index.html?id=${data.id}`;
-        document.getElementById('finalUrl').value = storefrontUrl;
-        document.getElementById('linkCommandText').innerText = `/link ${data.id}`;
-        document.getElementById('tgGroupBtn').href = `https://t.me/${BOT_USERNAME}?startgroup=${data.id}`;
-        document.getElementById('resultBox').style.display = 'block';
-        document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth' });
-      } else {
-        alert("Ошибка сохранения. Проверьте настройки Google Таблицы.");
-      }
-    } catch (err) {
-      alert("Не удалось соединиться с сервером. Проверьте интернет и попробуйте ещё раз.");
-    } finally {
-      btn.disabled = false;
-      btn.innerText = "✨ Создать мою витрину";
-    }
-  }
-
+function addProductRow() {
+  state.products.push({ name: '', price: 0, is19L: false });
   renderInputs();
   updatePreview();
+}
+
+function removeProduct(idx) {
+  state.products.splice(idx, 1);
+  renderInputs();
+  updatePreview();
+}
+
+function addDistrictRow() {
+  state.districts.push('');
+  renderInputs();
+  updatePreview();
+}
+
+function removeDistrict(idx) {
+  state.districts.splice(idx, 1);
+  renderInputs();
+  updatePreview();
+}
+
+function buildSnowPreview(enabled) {
+  const layer = document.getElementById('snowLayer');
+  if (!enabled) { layer.innerHTML = ''; return; }
+  if (layer.children.length > 0) return;
+  let html = '';
+  for (let i = 0; i < 14; i++) {
+    const left = (i * 7.2) % 100;
+    const dur = 4 + (i % 4);
+    const delay = -(i * 0.7);
+    html += `<div class="flake" style="left:${left}%; animation-duration:${dur}s; animation-delay:${delay}s;">❄</div>`;
+  }
+  layer.innerHTML = html;
+}
+
+function updatePreview() {
+  const name = document.getElementById('compName').value.trim() || 'Ваша доставка';
+  const sub = document.getElementById('compSub').value.trim() || '';
+  const city = document.getElementById('compCity').value.trim();
+  const logoUrl = document.getElementById('logoUrl').value.trim();
+  const bonusOn = document.getElementById('bonusEnabled').checked;
+  const bonusTarget = Math.max(3, Number(document.getElementById('bonusTarget').value) || 10);
+  const weatherOn = document.getElementById('showWeather').checked;
+  const snowOn = document.getElementById('snowEnabled').checked;
+
+  document.getElementById('bonusSettings').style.display = bonusOn ? 'block' : 'none';
+  document.getElementById('prevBonusBox').style.display = bonusOn ? 'block' : 'none';
+
+  if (bonusOn) {
+    document.getElementById('prevBonusTitle').innerText = `🎁 ${bonusTarget}-я бутыль 19 л в подарок`;
+    let dots = '';
+    for (let i = 1; i < bonusTarget; i++) dots += i <= 3 ? '💧 ' : '⚪ ';
+    document.getElementById('prevBonusDots').innerText = (dots + '🎁').trim();
+  }
+
+  document.getElementById('phoneFrame').style.fontFamily = `'${state.font}', sans-serif`;
+  document.getElementById('prevTitle').style.fontFamily = `'${state.font}', sans-serif`;
+  document.getElementById('prevHeader').style.background = state.color;
+  document.getElementById('prevBtn').style.background = state.color;
+  document.getElementById('prevTitle').innerText = name;
+  document.getElementById('prevSub').innerText = sub;
+
+  const wPill = document.getElementById('prevWeather');
+  if (weatherOn && city) {
+    wPill.style.display = 'inline-block';
+    wPill.innerText = `🌡️ Погода • ${city}`;
+  } else {
+    wPill.style.display = 'none';
+  }
+
+  buildSnowPreview(snowOn);
+
+  const logoBox = document.getElementById('prevLogo');
+  if (logoUrl) {
+    logoBox.innerHTML = `<img src="${logoUrl}" onerror="this.parentElement.innerText='${state.emoji}'">`;
+  } else {
+    logoBox.innerText = state.emoji;
+  }
+
+  document.getElementById('prevProducts').innerHTML = state.products.map(p => `
+    <div class="preview-card">
+      <span>${p.name}</span>
+      <strong style="color:${state.color}">${p.price} ₽</strong>
+    </div>
+  `).join('');
+
+  const cleanDists = state.districts.filter(d => d.trim());
+  const distWrap = document.getElementById('prevDistWrap');
+  if (cleanDists.length > 0) {
+    distWrap.style.display = 'block';
+    document.getElementById('prevDistricts').innerHTML = cleanDists.map(d => `<span class="preview-tag">${d}</span>`).join('');
+  } else {
+    distWrap.style.display = 'none';
+  }
+}
+
+async function saveCompany() {
+  const btn = document.getElementById('createBtn');
+  const name = document.getElementById('compName').value.trim();
+  if (!name) { alert("Введите название вашей компании"); return; }
+
+  const paymentMethods = [];
+  if (document.getElementById('payCash').checked) paymentMethods.push('cash');
+  if (document.getElementById('payCard').checked) paymentMethods.push('card');
+  if (document.getElementById('payTransfer').checked) paymentMethods.push('transfer');
+  if (!paymentMethods.length) paymentMethods.push('cash');
+
+  btn.disabled = true;
+  btn.innerText = "⏳ Создаём вашу витрину...";
+
+  const payload = {
+    action: "registerCompany",
+    name: name,
+    sub: document.getElementById('compSub').value.trim(),
+    font: state.font,
+    color: state.color,
+    emoji: state.emoji,
+    logoUrl: document.getElementById('logoUrl').value.trim(),
+    extra: {
+      city: document.getElementById('compCity').value.trim(),
+      showWeather: document.getElementById('showWeather').checked,
+      snowEnabled: document.getElementById('snowEnabled').checked,
+      products: state.products.filter(p => p.name.trim()),
+      districts: state.districts.filter(d => d.trim()),
+      tareDeposit: Number(document.getElementById('tareDeposit').value) || 0,
+      bonusEnabled: document.getElementById('bonusEnabled').checked,
+      bonusTarget: Math.max(3, Number(document.getElementById('bonusTarget').value) || 10),
+      paymentMethods: paymentMethods,
+      transferInfo: document.getElementById('transferInfo').value.trim(),
+      legalName: document.getElementById('legalName').value.trim()
+    }
+  };
+
+  try {
+    const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (data.status === "ok" && data.id) {
+      const baseUrl = window.location.href.split('?')[0].replace('register.html', '');
+      const cleanBase = baseUrl.endsWith('/') ? baseUrl : baseUrl + '/';
+      const storefrontUrl = `${cleanBase}index.html?id=${data.id}`;
+
+      document.getElementById('finalUrl').value = storefrontUrl;
+      document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=170x170&data=${encodeURIComponent(storefrontUrl)}`;
+      document.getElementById('linkCommandText').innerText = `/link ${data.id}`;
+      document.getElementById('tgGroupBtn').href = `https://t.me/${BOT_USERNAME}?startgroup=${data.id}`;
+
+      document.getElementById('resultBox').style.display = 'block';
+      document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth' });
+    } else {
+      alert("Ошибка сохранения. Проверьте настройки Google Таблицы.");
+    }
+  } catch (err) {
+    alert("Не удалось соединиться с сервером. Проверьте интернет и попробуйте ещё раз.");
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "✨ Создать мою витрину";
+  }
+}
+
+async function downloadQr() {
+  const imgUrl = document.getElementById('qrImage').src;
+  if (!imgUrl) return;
+  try {
+    const resp = await fetch(imgUrl);
+    const blob = await resp.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'qr-vitrina.png';
+    a.click();
+  } catch (e) {
+    window.open(imgUrl, '_blank');
+  }
+}
+
+renderInputs();
+updatePreview();
 </script>
 </body>
 </html>
