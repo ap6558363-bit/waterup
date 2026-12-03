@@ -506,26 +506,8 @@
     }
   }
 
-  function autoDetectDistrict() {
-   function togglePrivateHouse() {
-  const isPrivate = document.getElementById('isPrivateHouse').checked;
-  document.getElementById('aptFieldsGrid').style.display = isPrivate ? 'none' : 'grid';
-}
-
-function formatPhoneInput(el) {
-  let digits = el.value.replace(/\D/g, '');
-  if (!digits) { el.value = ''; return; }
-  if (digits[0] === '8' || digits[0] === '7') digits = '7' + digits.slice(1);
-  else digits = '7' + digits;
-  digits = digits.slice(0, 11);
-  let res = '+7';
-  if (digits.length > 1) res += ' (' + digits.slice(1, 4);
-  if (digits.length >= 4) res += ') ' + digits.slice(4, 7);
-  if (digits.length >= 7) res += '-' + digits.slice(7, 9);
-  if (digits.length >= 9) res += '-' + digits.slice(9, 11);
-  el.value = res;
-}
-
+   function autoDetectDistrict() {
+    const addr = document.getElementById('streetHouse').value.toLowerCase();
     const sel = document.getElementById('districtSelect');
     if (!addr || !appConfig.districts || !appConfig.districts.length) return;
     const keywords = {
@@ -540,6 +522,25 @@ function formatPhoneInput(el) {
         if (match) { sel.value = match; break; }
       }
     }
+  }
+
+  function togglePrivateHouse() {
+    const isPrivate = document.getElementById('isPrivateHouse').checked;
+    document.getElementById('aptFieldsGrid').style.display = isPrivate ? 'none' : 'grid';
+  }
+
+  function formatPhoneInput(el) {
+    let digits = el.value.replace(/\D/g, '');
+    if (!digits) { el.value = ''; return; }
+    if (digits[0] === '8' || digits[0] === '7') digits = '7' + digits.slice(1);
+    else digits = '7' + digits;
+    digits = digits.slice(0, 11);
+    let res = '+7';
+    if (digits.length > 1) res += ' (' + digits.slice(1, 4);
+    if (digits.length >= 4) res += ') ' + digits.slice(4, 7);
+    if (digits.length >= 7) res += '-' + digits.slice(7, 9);
+    if (digits.length >= 9) res += '-' + digits.slice(9, 11);
+    el.value = res;
   }
 
   function restoreUserData() {
