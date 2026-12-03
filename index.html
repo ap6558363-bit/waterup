@@ -133,11 +133,31 @@
       <select id="districtSelect" onchange="this.classList.remove('error')"></select>
     </div>
 
-    <span class="field-label">Адрес (улица, дом, подъезд, этаж, квартира)</span>
-    <input type="text" id="address" placeholder="Например: ул. Лермонтова, 42, кв. 15" oninput="this.classList.remove('error'); autoDetectDistrict()" />
+   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+  <span class="field-label" style="margin:0;">Улица и номер дома *</span>
+  <label style="font-size:12px; color:var(--primary); font-weight:600; display:flex; align-items:center; gap:5px; cursor:pointer;">
+    <input type="checkbox" id="isPrivateHouse" onchange="togglePrivateHouse()" style="width:15px; height:15px; margin:0;" /> Частный дом
+  </label>
+</div>
+<input type="text" id="streetHouse" placeholder="Например: ул. Лермонтова, 42" oninput="this.classList.remove('error'); autoDetectDistrict()" />
+
+<div id="aptFieldsGrid" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+  <div>
+    <span class="field-label">Подъезд *</span>
+    <input type="text" id="entrance" placeholder="1" oninput="this.classList.remove('error')" />
+  </div>
+  <div>
+    <span class="field-label">Этаж *</span>
+    <input type="text" id="floor" placeholder="5" oninput="this.classList.remove('error')" />
+  </div>
+  <div>
+    <span class="field-label">Квартира *</span>
+    <input type="text" id="apartment" placeholder="15" oninput="this.classList.remove('error')" />
+  </div>
+</div>
 
     <span class="field-label">Телефон для связи</span>
-    <input type="tel" id="phone" placeholder="+7 (914) 000-00-00" oninput="this.classList.remove('error')" />
+   <input type="tel" id="phone" placeholder="+7 (914) 000-00-00" maxlength="18" oninput="formatPhoneInput(this); this.classList.remove('error')" />
 
     <span class="field-label">Способ оплаты</span>
     <div class="pay-grid" id="payMethodsGrid"></div>
@@ -487,7 +507,25 @@
   }
 
   function autoDetectDistrict() {
-    const addr = document.getElementById('address').value.toLowerCase();
+   function togglePrivateHouse() {
+  const isPrivate = document.getElementById('isPrivateHouse').checked;
+  document.getElementById('aptFieldsGrid').style.display = isPrivate ? 'none' : 'grid';
+}
+
+function formatPhoneInput(el) {
+  let digits = el.value.replace(/\D/g, '');
+  if (!digits) { el.value = ''; return; }
+  if (digits[0] === '8' || digits[0] === '7') digits = '7' + digits.slice(1);
+  else digits = '7' + digits;
+  digits = digits.slice(0, 11);
+  let res = '+7';
+  if (digits.length > 1) res += ' (' + digits.slice(1, 4);
+  if (digits.length >= 4) res += ') ' + digits.slice(4, 7);
+  if (digits.length >= 7) res += '-' + digits.slice(7, 9);
+  if (digits.length >= 9) res += '-' + digits.slice(9, 11);
+  el.value = res;
+}
+
     const sel = document.getElementById('districtSelect');
     if (!addr || !appConfig.districts || !appConfig.districts.length) return;
     const keywords = {
@@ -507,10 +545,18 @@
   function restoreUserData() {
     const saved = JSON.parse(localStorage.getItem('water_user_profile') || 'null');
     if (saved) {
-      if (saved.address) document.getElementById('address').value = saved.address;
+      if (saved.streetHouse) document.getElementById('streetHouse').value = saved.streetHouse;
+      if (saved.entrance) document.getElementById('entrance').value = saved.entrance;
+      if (saved.floor) document.getElementById('floor').value = saved.floor;
+      if (saved.apartment) document.getElementById('apartment').value = saved.apartment;
+      if (saved.isPrivate) {
+        document.getElementById('isPrivateHouse').checked = true;
+        togglePrivateHouse();
+      }
       if (saved.phone) document.getElementById('phone').value = saved.phone;
       if (saved.district) document.getElementById('districtSelect').value = saved.district;
     }
+
     const lastOrder = JSON.parse(localStorage.getItem(`water_last_${appConfig.id}`) || 'null');
     if (lastOrder && lastOrder.cart && Object.keys(lastOrder.cart).length > 0) {
       const box = document.getElementById('repeatBox');
@@ -542,17 +588,34 @@
   async function submitOrder() {
     const distWrap = document.getElementById('districtWrap');
     const distEl = document.getElementById('districtSelect');
-    const addrEl = document.getElementById('address');
-    const phoneEl = document.getElementById('phone');
-    const consentEl = document.getElementById('consentCheck');
-    const consentRow = document.getElementById('consentRow');
+ const streetEl = document.getElementById('streetHouse');
+const entEl = document.getElementById('entrance');
+const floorEl = document.getElementById('floor');
+const aptEl = document.getElementById('apartment');
+const isPrivate = document.getElementById('isPrivateHouse').checked;
+const phoneEl = document.getElementById('phone');
+const consentEl = document.getElementById('consentCheck');
+const consentRow = document.getElementById('consentRow');
 
-    let hasErr = false;
-    if (distWrap.style.display !== 'none' && !distEl.value) { distEl.classList.add('error'); hasErr = true; }
-    if (!addrEl.value.trim()) { addrEl.classList.add('error'); hasErr = true; }
-    if (phoneEl.value.replace(/\D/g, '').length < 6) { phoneEl.classList.add('error'); hasErr = true; }
-    if (!consentEl.checked) { consentRow.classList.add('error'); hasErr = true; }
-    if (hasErr) return;
+let hasErr = false;
+if (distWrap.style.display !== 'none' && !distEl.value) { distEl.classList.add('error'); hasErr = true; }
+if (!streetEl.value.trim()) { streetEl.classList.add('error'); hasErr = true; }
+if (!isPrivate) {
+  if (!entEl.value.trim()) { entEl.classList.add('error'); hasErr = true; }
+  if (!floorEl.value.trim()) { floorEl.classList.add('error'); hasErr = true; }
+  if (!aptEl.value.trim()) { aptEl.classList.add('error'); hasErr = true; }
+}
+if (phoneEl.value.replace(/\D/g, '').length !== 11) { phoneEl.classList.add('error'); hasErr = true; }
+if (!consentEl.checked) { consentRow.classList.add('error'); hasErr = true; }
+if (hasErr) {
+  alert('Пожалуйста, заполните все обязательные поля (*) и проверьте номер телефона (+7 ...).');
+  return;
+}
+
+const fullAddress = isPrivate
+  ? `${streetEl.value.trim()} (частный дом)`
+  : `${streetEl.value.trim()}, подъезд ${entEl.value.trim()}, этаж ${floorEl.value.trim()}, кв. ${aptEl.value.trim()}`;
+
 
     const btn = document.getElementById('orderBtn');
     btn.disabled = true;
@@ -590,15 +653,19 @@
       `💰 Итого к оплате: ${finalSum} ₽\n` +
       `💳 Оплата: ${payNames[selectedPay] || selectedPay}\n` +
       `${districtText}` +
-      `📍 Адрес: ${addrEl.value.trim()}\n` +
+      `📍 Адрес: ${fullAddress}\n` +
       `📞 Телефон: ${phoneEl.value.trim()}\n` +
       `🕒 Время: ${document.getElementById('deliveryTime').value}` +
       (commentVal ? `\n💬 Комментарий: ${commentVal}` : '');
 
     lastGeneratedMsg = msg;
 
-    localStorage.setItem('water_user_profile', JSON.stringify({
-      address: addrEl.value.trim(),
+      localStorage.setItem('water_user_profile', JSON.stringify({
+      streetHouse: streetEl.value.trim(),
+      entrance: entEl.value.trim(),
+      floor: floorEl.value.trim(),
+      apartment: aptEl.value.trim(),
+      isPrivate: isPrivate,
       phone: phoneEl.value.trim(),
       district: distEl.value
     }));
@@ -614,14 +681,16 @@
       renderBonus();
     }
 
-      try {
+    try {
       await fetch(API_URL, {
         method: 'POST',
         body: JSON.stringify({
           action: 'sendOrder',
           companyId: appConfig.id,
+          city: appConfig.city,
+          streetHouse: streetEl.value.trim(),
           district: distWrap.style.display !== 'none' ? distEl.value : '',
-          address: addrEl.value.trim(),
+          address: fullAddress,
           phone: phoneEl.value.trim(),
           itemsSummary: lines.join(', '),
           total: finalSum,
@@ -632,6 +701,7 @@
     } catch (e) {
       console.error('Ошибка отправки заказа:', e);
     }
+
 
     localStorage.setItem(`water_active_${appConfig.id}`, JSON.stringify({
       orderId,
