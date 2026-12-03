@@ -682,8 +682,8 @@ const fullAddress = isPrivate
       renderBonus();
     }
 
-    try {
-      await fetch(API_URL, {
+        try {
+      const res = await fetch(API_URL, {
         method: 'POST',
         body: JSON.stringify({
           action: 'sendOrder',
@@ -699,6 +699,13 @@ const fullAddress = isPrivate
           messageText: msg
         })
       });
+      const resData = await res.json();
+      if (resData.status === 'error') {
+        alert(resData.message || 'Заказ не отправлен. Попробуйте позже.');
+        btn.disabled = false;
+        render();
+        return;
+      }
     } catch (e) {
       console.error('Ошибка отправки заказа:', e);
     }
