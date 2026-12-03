@@ -748,37 +748,47 @@ const fullAddress = isPrivate
     });
   }
 
-   async function cancelActiveOrder() {
+  async function cancelActiveOrder() {
     const active = JSON.parse(localStorage.getItem(`water_active_${appConfig.id}`) || 'null');
     if (!active) return;
-    if (!confirm('Отменить текущий заказ?')) return;
 
-    const btn = document.getElementById('cancelBtn');
-    btn.disabled = true;
-    btn.innerText = '⏳ Отменяем...';
+    const reasonInput = prompt(
+      'Укажите причину отмены заказа (или выберите цифру):\n' +
+      '1 — Передумал(а) / уже не актуально\n' +
+      '2 — Ошибся(лась) в адресе или количестве\n' +
+      '3 — Долго ждать доставку\n' +
+      'Или напишите свой вариант:',
+      '1'
+    );
+    if (reasonInput === null) return;
+
+    const presets = {
+      '1': 'Передумал(а) / уже не актуально',
+      '2': 'Ошибка в адресе или составе заказа',
+      '3': 'Не подходит время ожидания'
+    };
+    const reasonText = presets[reasonInput.trim()] || reasonInput.trim() || 'Причина не указана';
+
+    // Сразу мгновенно обновляем экран клиента (без ожидания ответа сервера)
+    localStorage.removeItem(`water_active_${appConfig.id}`);
+    checkActiveOrder();
+    alert('✅ Заказ отменён. Причина передана водителям.');
 
     const cancelMsg =
-      `🚫 ОТМЕНА ЗАКАЗА #${active.orderId || ''} (${appConfig.name})\n\n` +
+      `🚫 ОТМЕНА ЗАКАЗА #${active.orderId || ''} (${appConfig.name})\n` +
+      `📝 Причина: ${reasonText}\n\n` +
       (active.text || 'Клиент отменил заказ с сайта.');
 
-    try {
-      await fetch(API_URL, {
-        method: 'POST',
-        body: JSON.stringify({
-          action: 'cancelOrder',
-          companyId: appConfig.id,
-          messageText: cancelMsg
-        })
-      });
-    } catch (e) {
-      console.error('Ошибка отмены заказа:', e);
-    }
-
-    localStorage.removeItem(`water_active_${appConfig.id}`);
-    btn.disabled = false;
-    btn.innerText = '❌ Отменить заказ';
-    checkActiveOrder();
-    alert('Заказ отменён. Уведомление отправлено водителям.');
+    // Отправляем уведомление в группу в фоне
+    fetch(API_URL, {
+      method: 'POST',
+      keepalive: true,
+      body: JSON.stringify({
+        action: 'cancelOrder',
+        companyId: appConfig.id,
+        messageText: cancelMsg
+      })
+    }).catch(e => console.error('Ошибка отмены заказа:', e));
   }
 
   initApp();
