@@ -191,7 +191,11 @@
     <input type="text" id="legalName" placeholder="ИП Иванов И.И., ИНН 123456789012" oninput="updatePreview()" />
     <p class="hint-small">Указывается в согласии на обработку персональных данных на вашей витрине.</p>
 
-    <button class="create-btn" id="createBtn" onclick="saveCompany()">✨ Создать мою витрину</button>
+       <button class="create-btn" id="createBtn" onclick="saveCompany()">✨ Создать мою витрину</button>
+    <p style="font-size:11px; color:#64748b; text-align:center; margin-top:8px; line-height:1.4;">
+      Нажимая «Создать мою витрину», вы принимаете условия
+      <a href="javascript:void(0)" onclick="document.getElementById('offerModal').style.display='flex'" style="color:#0077ff; text-decoration:underline;">Публичной оферты</a>.
+    </p>
 
     <div class="result-box" id="resultBox">
       <h3>🎉 Витрина создана! Шаг 1 — ссылка и QR-код для клиентов:</h3>
@@ -201,14 +205,22 @@
         <img id="qrImage" src="" alt="QR-код" />
         <button class="qr-dl-btn" onclick="downloadQr()">⬇️ Скачать QR-код (PNG)</button>
       </div>
+
+      <div id="clientSheetBlock" style="display:none; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:12px; margin:12px 0;">
+        <p style="margin:0 0 6px; font-weight:700; color:#166534;">📊 Ваша личная таблица (цены и заказы):</p>
+        <p style="margin:0 0 8px; font-size:12px; color:#15803d;">Меняйте цены на воду прямо в этой таблице — они сразу обновятся на сайте. Здесь же сохраняются все ваши заказы:</p>
+        <a id="clientSheetBtn" href="#" target="_blank" style="display:block; text-align:center; background:#16a34a; color:#fff; font-weight:700; padding:10px; border-radius:10px; text-decoration:none; font-size:13px;">📂 Открыть мою Google Таблицу</a>
+      </div>
+
       <p><strong>📲 Шаг 2 — подключите чат водителей за 10 секунд:</strong></p>
       <p>1. Добавьте бота @voda_zakaz_ykt_bot в вашу группу водителей.</p>
       <div class="admin-warn">⚠️ Важно: сразу назначьте бота администратором группы, иначе Telegram скроет от него команду привязки.</div>
-      <p>2. Отправьте в эту группу команду:</p>
+      <p>2. Отправьте в эту группу команду (также в группе работает отчёт выручки <code>/stats</code>):</p>
       <div class="code-badge" id="linkCommandText">/link w0000</div>
       <a id="tgGroupBtn" class="tg-connect-btn" href="#" target="_blank">➕ Добавить бота в группу Telegram</a>
     </div>
   </div> <!-- close panel -->
+
 
   <!-- Preview phone -->
   <div class="phone-wrap">
@@ -464,6 +476,14 @@ async function saveCompany() {
       document.getElementById('qrImage').src = `https://api.qrserver.com/v1/create-qr-code/?size=170x170&data=${encodeURIComponent(storefrontUrl)}`;
       document.getElementById('linkCommandText').innerText = `/link ${data.id}`;
       document.getElementById('tgGroupBtn').href = `https://t.me/${BOT_USERNAME}?startgroup=${data.id}`;
+            const sheetBlock = document.getElementById('clientSheetBlock');
+      if (data.sheetUrl) {
+        sheetBlock.style.display = 'block';
+        document.getElementById('clientSheetBtn').href = data.sheetUrl;
+      } else {
+        sheetBlock.style.display = 'none';
+      }
+
 
       document.getElementById('resultBox').style.display = 'block';
       document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth' });
@@ -497,4 +517,14 @@ renderInputs();
 updatePreview();
 </script>
 </body>
+  <div id="offerModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.7); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#fff; color:#0f172a; max-width:520px; width:100%; max-height:80vh; overflow-y:auto; border-radius:18px; padding:20px; font-size:13px; line-height:1.5;">
+    <h3 style="margin:0 0 10px; font-size:16px;">Публичная оферта сервиса WaterUp</h3>
+    <p><strong>1. Предмет соглашения:</strong> Администрация платформы WaterUp предоставляет Пользователю (Компании/ИП) программный интерфейс (SaaS-площадку) для создания онлайн-витрины приёма заказов и передачи уведомлений в мессенджер Telegram.</p>
+    <p><strong>2. Ответственность сторон:</strong> Платформа не является продавцом товаров, службой доставки или платёжным агентом. Всю ответственность за качество товаров, сроки доставки, расчёты с покупателями и соблюдение законодательства РФ несёт непосредственно Компания-владелец витрины.</p>
+    <p><strong>3. Персональные данные (152-ФЗ):</strong> Оператором персональных данных покупателей, оформляющих заказы через витрину, является Компания-продавец. Платформа обеспечивает техническую передачу заявки в личную таблицу и чат Компании.</p>
+    <button type="button" onclick="document.getElementById('offerModal').style.display='none'" style="margin-top:12px; width:100%; padding:11px; border:none; border-radius:10px; background:#0077ff; color:#fff; font-weight:700; cursor:pointer;">Понятно, закрыть</button>
+  </div>
+</div>
+
 </html>
