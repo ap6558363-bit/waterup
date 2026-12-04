@@ -612,6 +612,23 @@ if (hasErr) {
   alert('Пожалуйста, заполните все обязательные поля (*) и проверьте номер телефона (+7 ...).');
   return;
 }
+        // Фильтр мусорных номеров (9999999, 1234567, 0000000) и лимит 2 заказа в час с устройства
+    const digitsOnly = phoneEl.value.replace(/\D/g, '').slice(1); // 10 цифр после +7
+    const fakePhones = ['0000000000','1111111111','2222222222','3333333333','4444444444','5555555555','6666666666','7777777777','8888888888','9999999999','1234567890'];
+    if (fakePhones.includes(digitsOnly) || /^(\d)\1{6,}$/.test(digitsOnly)) {
+      alert('Пожалуйста, укажите реальный номер телефона — водитель позвонит перед доставкой.');
+      phoneEl.focus();
+      return;
+    }
+    const nowTs = Date.now();
+    const rateList = JSON.parse(localStorage.getItem('water_rate_limit') || '[]').filter(t => nowTs - t < 60 * 60 * 1000);
+    if (rateList.length >= 2) {
+      alert('С вашего устройства уже оформлено 2 заказа за последний час. Если нужно заказать ещё — позвоните диспетчеру.');
+      return;
+    }
+    rateList.push(nowTs);
+    localStorage.setItem('water_rate_limit', JSON.stringify(rateList));
+
 
 const fullAddress = isPrivate
   ? `${streetEl.value.trim()} (частный дом)`
